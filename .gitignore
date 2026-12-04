@@ -1,0 +1,14 @@
+.DS_Store
+*.xlsx
+*.xls
+*.csv
+.env
+.env.*
+vendor/
+node_modules/
+*.log
+*.zip
+*.tar.gz
+.idea/
+.vscode/
+Thumbs.db
