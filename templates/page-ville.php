@@ -115,7 +115,7 @@ $map_lng      = $ville->longitude !== null ? (float) $ville->longitude : ( ! emp
 			</dl>
 			<div class="cad-hero-actions">
 				<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
-				<a class="cad-btn-ghost" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' ) ); ?>"><?php echo esc_html( 'Tout le ' . $dept['code'] ); ?></a>
+				<a class="cad-hero-link" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' ) ); ?>">&larr; <?php echo esc_html( 'Toutes les villes (' . $dept['code'] . ')' ); ?></a>
 			</div>
 		</div>
 	</div>

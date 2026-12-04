@@ -134,11 +134,74 @@
   margin: 0;
 }
 
+.cad-hero-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #D4E4F4;
+}
+
+.cad-hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cad-hero-dot--partner {
+  background: #6EE7B7;
+}
+
+.cad-hero-dot--nonpartner {
+  background: #FBBF24;
+}
+
+.cad-hero-sep {
+  opacity: 0.45;
+}
+
 .cad-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px 22px;
   align-items: center;
+}
+
+.cad-hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #FFFFFF;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 6px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  transition: border-color 0.18s ease, opacity 0.18s ease;
+}
+
+.cad-hero-link:hover {
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.cad-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--primary, #235789);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.cad-text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cad-btn-ghost {
@@ -531,34 +594,38 @@
 }
 
 .cad-filter-bar {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #EDF3F9;
+  max-width: 100%;
 }
 
 .cad-filter-btn {
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line, #D4E1EE);
-  background: #FFFFFF;
-  color: var(--ink, #162E47);
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--slate, #28415B);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .cad-filter-btn:hover {
-  border-color: var(--primary, #235789);
-  background: #F4F8FC;
+  color: var(--ink, #162E47);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .cad-filter-btn.is-active {
-  background: var(--primary, #235789);
-  border-color: var(--primary, #235789);
-  color: #FFFFFF;
+  background: #FFFFFF;
+  color: var(--ink, #162E47);
+  box-shadow: 0 1px 3px rgba(22, 46, 71, 0.08);
 }
 
 .cad-paginate-wrap {
@@ -643,14 +710,16 @@
 }
 
 .cad-link-tile__count {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--primary, #235789);
-  background: #EDF3F9;
-  padding: 4px 10px;
-  border-radius: 999px;
+  color: var(--muted, #4B647E);
   white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.cad-link-tile:hover .cad-link-tile__count {
+  color: var(--primary, #235789);
 }
 
 /* Ville SEO body */

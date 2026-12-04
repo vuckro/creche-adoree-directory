@@ -57,17 +57,16 @@ if ( ! empty( $creche->avantages ) ) {
 			<?php echo esc_html( trim( $creche->adresse . ' — ' . $creche->code_postal . ' ' . $creche->ville_nom ) ); ?>
 		</p>
 
-		<div class="cad-pills">
-			<span class="cad-pill"><?php echo esc_html( $type_label ); ?></span>
+		<p class="cad-hero-status">
+			<span class="cad-hero-dot <?php echo ! empty( $creche->is_partenaire ) ? 'cad-hero-dot--partner' : 'cad-hero-dot--nonpartner'; ?>" aria-hidden="true"></span>
+			<span><?php echo ! empty( $creche->is_partenaire ) ? 'Crèche partenaire Crèche Adorée' : 'Établissement non partenaire'; ?></span>
+			<span class="cad-hero-sep" aria-hidden="true">·</span>
+			<span><?php echo esc_html( $type_label ); ?></span>
 			<?php if ( ! empty( $creche->statut_juridique ) ) : ?>
-				<span class="cad-pill"><?php echo esc_html( (string) $creche->statut_juridique ); ?></span>
+				<span class="cad-hero-sep" aria-hidden="true">·</span>
+				<span><?php echo esc_html( (string) $creche->statut_juridique ); ?></span>
 			<?php endif; ?>
-			<?php if ( ! empty( $creche->is_partenaire ) ) : ?>
-				<span class="cad-pill cad-pill--partner">Crèche partenaire Crèche Adorée</span>
-			<?php else : ?>
-				<span class="cad-pill cad-pill--nonpartner">Établissement non partenaire</span>
-			<?php endif; ?>
-		</div>
+		</p>
 
 		<div class="cad-hero-meta">
 			<dl class="cad-hero-facts">
@@ -99,8 +98,8 @@ if ( ! empty( $creche->avantages ) ) {
 				<?php else : ?>
 					<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Trouver une partenaire</a>
 				<?php endif; ?>
-				<a class="cad-btn-ghost" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $ville->slug . '/' ) ); ?>">
-					<?php echo esc_html( 'Crèches à ' . $ville->nom ); ?>
+				<a class="cad-hero-link" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $ville->slug . '/' ) ); ?>">
+					<?php echo esc_html( 'Toutes les crèches à ' . $ville->nom ); ?> &rarr;
 				</a>
 			</div>
 		</div>
@@ -280,7 +279,7 @@ if ( ! empty( $creche->avantages ) ) {
 							<p class="cad-panel__text">
 								Les micro-crèches appliquent une tarification libre et ouvrent droit au Complément de libre choix du Mode de Garde (CMG) versé par la CAF ainsi qu'au crédit d'impôt famille.
 							</p>
-							<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/aides-financieres-creche/' ) ); ?>">Découvrir les aides financières</a>
+							<a class="cad-text-link" href="<?php echo esc_url( home_url( '/aides-financieres-creche/' ) ); ?>">Découvrir les aides financières &rarr;</a>
 						</div>
 					<?php endif; ?>
 					<div class="cad-panel cad-help-card">

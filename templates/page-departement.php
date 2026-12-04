@@ -71,7 +71,7 @@ $zone_label = $is_paris && empty( $standard )
 			</dl>
 			<div class="cad-hero-actions">
 				<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
-				<a class="cad-btn-ghost" href="<?php echo esc_url( home_url( '/creche/' ) ); ?>">Voir sur la carte</a>
+				<a class="cad-hero-link" href="<?php echo esc_url( home_url( '/creche/' ) ); ?>">Explorer sur la carte &rarr;</a>
 			</div>
 		</div>
 	</div>
@@ -85,8 +85,8 @@ $zone_label = $is_paris && empty( $standard )
 			<div class="cad-h2-rule"></div>
 			<?php if ( ! $is_paris ) : ?>
 				<p class="cad-block-gap">
-					<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $plm_parent->slug . '/' ) ); ?>">
-						<?php echo esc_html( 'Voir la page globale ' . $plm_parent->nom ); ?>
+					<a class="cad-text-link" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $plm_parent->slug . '/' ) ); ?>">
+						<?php echo esc_html( 'Voir la page globale ' . $plm_parent->nom ); ?> &rarr;
 					</a>
 				</p>
 			<?php endif; ?>
