@@ -19,7 +19,7 @@ $cad_crumbs = array(
 	array( 'label' => 'Crèche', 'url' => home_url( '/creche/' ) ),
 	array( 'label' => $dept['nom'], 'url' => home_url( '/creche/' . $dept['slug'] . '/' ) ),
 );
-if ( $parent_ville ) {
+if ( $parent_ville && strcasecmp( (string) $parent_ville->nom, (string) $dept['nom'] ) !== 0 ) {
 	$cad_crumbs[] = array(
 		'label' => (string) $parent_ville->nom,
 		'url'   => home_url( '/creche/' . $dept['slug'] . '/' . $parent_ville->slug . '/' ),
@@ -120,9 +120,10 @@ if ( ! empty( $creche->avantages ) ) {
 							</div>
 						<?php endif; ?>
 						<?php if ( ! empty( $creche->surface ) ) : ?>
+							<?php $surface_display = is_numeric( str_replace( array( ' ', ',' ), array( '', '.' ), (string) $creche->surface ) ) ? trim( (string) $creche->surface ) . ' m²' : (string) $creche->surface; ?>
 							<div class="cad-spec">
 								<dt>Surface</dt>
-								<dd><?php echo esc_html( (string) $creche->surface ); ?></dd>
+								<dd><?php echo esc_html( $surface_display ); ?></dd>
 							</div>
 						<?php endif; ?>
 						<?php if ( ! empty( $creche->date_ouverture ) ) : ?>

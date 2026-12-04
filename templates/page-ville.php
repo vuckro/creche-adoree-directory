@@ -24,7 +24,7 @@ $cad_crumbs = array(
 	array( 'label' => 'Crèche', 'url' => home_url( '/creche/' ) ),
 	array( 'label' => $dept['nom'], 'url' => home_url( '/creche/' . $dept['slug'] . '/' ) ),
 );
-if ( $parent_ville ) {
+if ( $parent_ville && strcasecmp( (string) $parent_ville->nom, (string) $dept['nom'] ) !== 0 ) {
 	$cad_crumbs[] = array(
 		'label' => (string) $parent_ville->nom,
 		'url'   => home_url( '/creche/' . $dept['slug'] . '/' . $parent_ville->slug . '/' ),
