@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use CrecheAdoree\Directory\Data\Departments_Data;
 use CrecheAdoree\Directory\Rest\Directory_Rest;
 
 defined( 'ABSPATH' ) || exit;
@@ -9,10 +10,11 @@ defined( 'ABSPATH' ) || exit;
 /**
  * @var array<string, mixed> $cad_context
  */
-$q          = (array) ( $cad_context['query'] ?? array() );
-$has_params = ! empty( $cad_context['has_params'] );
-$results    = (array) ( $cad_context['results'] ?? array() );
-$depts      = (array) ( $cad_context['departments'] ?? array() );
+$q            = (array) ( $cad_context['query'] ?? array() );
+$has_params   = ! empty( $cad_context['has_params'] );
+$results      = (array) ( $cad_context['results'] ?? array() );
+$depts        = (array) ( $cad_context['departments'] ?? array() );
+$total_online = (int) ( $cad_context['total_online'] ?? 0 );
 
 $cad_crumbs = array(
 	array( 'label' => 'Accueil', 'url' => home_url( '/' ) ),
@@ -28,12 +30,22 @@ if ( count( $depts ) > 10 && empty( $q['lat'] ) ) {
 	$default_lng = 2.4;
 }
 ?>
-<section class="cad-hero">
+<section class="cad-hero cad-hero--search">
 	<div class="cad-wrap">
 		<?php include CAD_PLUGIN_DIR . 'templates/partials/breadcrumb.php'; ?>
-		<h1 class="cad-h1">Trouver une crèche en France</h1>
-		<div class="cad-h1-rule"></div>
-		<p class="cad-lead">Recherchez une crèche collective ou une micro-crèche par adresse, code postal ou ville, puis affinez par rayon géographique (5 à 30 km).</p>
+		<div class="cad-hero__head">
+			<div>
+				<h1 class="cad-h1">Trouver une crèche en France</h1>
+				<div class="cad-h1-rule"></div>
+				<p class="cad-lead">Recherchez une crèche collective ou une micro-crèche par adresse, code postal ou ville, puis affinez par rayon géographique (5 à 30 km).</p>
+			</div>
+			<?php if ( $total_online > 0 ) : ?>
+				<div class="cad-pills" style="margin-top:0;">
+					<span class="cad-pill cad-pill--dist"><?php echo esc_html( Departments_Data::pluralize( $total_online, 'établissement en ligne', 'établissements en ligne' ) ); ?></span>
+					<span class="cad-pill"><?php echo esc_html( Departments_Data::pluralize( count( $depts ), 'département actif', 'départements actifs' ) ); ?></span>
+				</div>
+			<?php endif; ?>
+		</div>
 
 		<form class="cad-search-form" method="get" action="<?php echo esc_url( home_url( '/creche/' ) ); ?>" autocomplete="off">
 			<div class="cad-field">
@@ -67,13 +79,14 @@ if ( count( $depts ) > 10 && empty( $q['lat'] ) ) {
 			<button type="submit" class="cad-submit-btn">Rechercher</button>
 		</form>
 	</div>
+	<?php include CAD_PLUGIN_DIR . 'templates/partials/hero-wave.php'; ?>
 </section>
 
 <section class="cad-section">
 	<div class="cad-wrap">
 		<?php if ( $has_params ) : ?>
 			<h2 class="cad-h2">
-				<?php echo esc_html( sprintf( '%d établissement(s) trouvé(s)', count( $results ) ) ); ?>
+				<?php echo esc_html( Departments_Data::pluralize( count( $results ), 'établissement trouvé', 'établissements trouvés' ) ); ?>
 				<?php if ( ! empty( $q['q'] ) ) : ?>
 					<?php echo esc_html( ' autour de « ' . $q['q'] . ' »' ); ?>
 				<?php endif; ?>
@@ -125,7 +138,7 @@ if ( count( $depts ) > 10 && empty( $q['lat'] ) ) {
 				<?php foreach ( $depts as $dept ) : ?>
 					<a class="cad-link-tile" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' ) ); ?>">
 						<span><?php echo esc_html( $dept['code'] . ' — ' . $dept['nom'] ); ?></span>
-						<span class="cad-link-tile__count"><?php echo esc_html( sprintf( '%d crèche(s)', (int) $dept['count'] ) ); ?></span>
+						<span class="cad-link-tile__count"><?php echo esc_html( Departments_Data::pluralize( (int) $dept['count'], 'crèche', 'crèches' ) ); ?></span>
 					</a>
 				<?php endforeach; ?>
 			</div>

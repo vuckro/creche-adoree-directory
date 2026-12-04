@@ -147,6 +147,48 @@ final class Departments_Data {
 	}
 
 	/**
+	 * Retourne la forme française avec préposition adaptée au département (ex. « à Paris », « en Isère », « dans les Hauts-de-Seine »).
+	 */
+	public static function in_label( string $code ): string {
+		$dept = self::get_by_code( $code );
+		if ( ! $dept ) {
+			return '';
+		}
+
+		$code = $dept['code'];
+		$nom  = $dept['nom'];
+
+		if ( in_array( $code, array( '75', '974', '976' ), true ) ) {
+			return 'à ' . $nom;
+		}
+
+		if ( in_array( $code, array( '04', '05', '06', '08', '13', '22', '40', '64', '65', '66', '78', '79', '88', '92' ), true ) ) {
+			return 'dans les ' . $nom;
+		}
+
+		if ( in_array( $code, array( '01', '02', '03', '10', '11', '12', '27', '34', '36', '60', '61', '89' ), true ) ) {
+			return 'dans l\'' . $nom;
+		}
+
+		if ( in_array( $code, array( '23', '26', '42', '50', '51', '55', '58', '72', '80', '86' ), true ) ) {
+			return 'dans la ' . $nom;
+		}
+
+		if ( in_array( $code, array( '14', '15', '18', '25', '29', '30', '32', '39', '45', '46', '56', '59', '62', '63', '67', '68', '69', '81', '83', '84', '90', '94', '95' ), true ) ) {
+			return 'dans le ' . $nom;
+		}
+
+		return 'en ' . $nom;
+	}
+
+	/**
+	 * Accorde un libellé singulier/pluriel sans « (s) ».
+	 */
+	public static function pluralize( int $count, string $singular, string $plural ): string {
+		return sprintf( '%d %s', $count, $count > 1 ? $plural : $singular );
+	}
+
+	/**
 	 * Déduit le code département INSEE à partir d'un code postal à 5 chiffres.
 	 */
 	public static function departement_code_from_cp( string $cp ): ?string {

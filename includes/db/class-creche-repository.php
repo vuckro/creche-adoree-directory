@@ -331,7 +331,7 @@ final class Creche_Repository {
 				FROM {$creches_table} c
 				LEFT JOIN {$villes_table} v ON v.id = c.ville_id
 				WHERE {$where_sql}
-				ORDER BY c.id DESC
+				ORDER BY (c.statut = 'en_ligne') DESC, c.id DESC
 				LIMIT {$limit} OFFSET {$offset}";
 
 		if ( $params ) {

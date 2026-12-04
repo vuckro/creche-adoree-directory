@@ -298,6 +298,17 @@ final class Ville_Repository {
 			}
 		}
 
+		if ( isset( $args['active_only'] ) && $args['active_only'] === '1' ) {
+			$where[] = "(
+				EXISTS (SELECT 1 FROM {$creches_table} ca WHERE ca.ville_id = v.id AND ca.statut = 'en_ligne')
+				OR (v.is_plm_parent = 1 AND EXISTS (
+					SELECT 1 FROM {$villes_table} vc2
+					INNER JOIN {$creches_table} ca2 ON ca2.ville_id = vc2.id
+					WHERE vc2.ville_mere_id = v.id AND ca2.statut = 'en_ligne'
+				))
+			)";
+		}
+
 		if ( ! empty( $args['search'] ) ) {
 			$like     = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
 			$where[]  = '(v.nom LIKE %s OR v.slug LIKE %s OR v.code_postal_principal LIKE %s)';
@@ -308,8 +319,8 @@ final class Ville_Repository {
 
 		$limit_sql = '';
 		if ( ! empty( $args['limit'] ) ) {
-			$limit  = max( 1, (int) $args['limit'] );
-			$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
+			$limit     = max( 1, (int) $args['limit'] );
+			$offset    = max( 0, (int) ( $args['offset'] ?? 0 ) );
 			$limit_sql = " LIMIT {$limit} OFFSET {$offset}";
 		}
 
@@ -317,10 +328,11 @@ final class Ville_Repository {
 				SUM(CASE WHEN c.statut = 'en_ligne' THEN 1 ELSE 0 END) AS nb_en_ligne,
 				COUNT(c.id) AS nb_total
 				FROM {$villes_table} v
-				LEFT JOIN {$creches_table} c ON c.ville_id = v.id
+				LEFT JOIN {$villes_table} vc ON v.is_plm_parent = 1 AND vc.ville_mere_id = v.id
+				LEFT JOIN {$creches_table} c ON c.ville_id = COALESCE(vc.id, v.id)
 				WHERE " . implode( ' AND ', $where ) . "
 				GROUP BY v.id
-				ORDER BY v.departement_code ASC, v.nom ASC{$limit_sql}";
+				ORDER BY v.departement_code ASC, v.is_plm_parent DESC, CASE WHEN v.ville_mere_id IS NOT NULL THEN v.code_postal_principal ELSE '' END ASC, v.nom ASC{$limit_sql}";
 
 		if ( $params ) {
 			$sql = $wpdb->prepare( $sql, ...$params );
@@ -331,9 +343,10 @@ final class Ville_Repository {
 
 	public function count_all( array $args = array() ): int {
 		global $wpdb;
-		$villes_table = Schema::villes_table();
-		$where        = array( '1=1' );
-		$params       = array();
+		$villes_table  = Schema::villes_table();
+		$creches_table = Schema::creches_table();
+		$where         = array( '1=1' );
+		$params        = array();
 
 		if ( ! empty( $args['departement_code'] ) ) {
 			$where[]  = 'departement_code = %s';
@@ -343,6 +356,16 @@ final class Ville_Repository {
 			$where[] = $args['has_seo'] === '1'
 				? "(texte_seo IS NOT NULL AND texte_seo != '')"
 				: "(texte_seo IS NULL OR texte_seo = '')";
+		}
+		if ( isset( $args['active_only'] ) && $args['active_only'] === '1' ) {
+			$where[] = "(
+				EXISTS (SELECT 1 FROM {$creches_table} ca WHERE ca.ville_id = {$villes_table}.id AND ca.statut = 'en_ligne')
+				OR ({$villes_table}.is_plm_parent = 1 AND EXISTS (
+					SELECT 1 FROM {$villes_table} vc2
+					INNER JOIN {$creches_table} ca2 ON ca2.ville_id = vc2.id
+					WHERE vc2.ville_mere_id = {$villes_table}.id AND ca2.statut = 'en_ligne'
+				))
+			)";
 		}
 		if ( ! empty( $args['search'] ) ) {
 			$like     = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';

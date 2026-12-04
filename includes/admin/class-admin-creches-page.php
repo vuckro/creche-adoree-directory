@@ -32,6 +32,7 @@ final class Admin_Creches_Page {
 	public function init_actions(): void {
 		add_action( 'admin_post_cad_save_creche', array( $this, 'handle_save' ) );
 		add_action( 'admin_post_cad_delete_creche', array( $this, 'handle_delete' ) );
+		add_action( 'admin_post_cad_toggle_creche_status', array( $this, 'handle_toggle_status' ) );
 	}
 
 	public function render(): void {
@@ -72,20 +73,36 @@ final class Admin_Creches_Page {
 		<div class="wrap">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Annuaire Crèches — Établissements', 'creche-adoree-directory' ); ?></h1>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-import' ) ); ?>" class="page-title-action"><?php esc_html_e( 'Importer / Exporter', 'creche-adoree-directory' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/creche/' ) ); ?>" target="_blank" rel="noopener" class="page-title-action"><?php esc_html_e( 'Voir l\'annuaire public ↗', 'creche-adoree-directory' ); ?></a>
 			<hr class="wp-header-end" />
 
 			<?php if ( ! empty( $_GET['msg'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( (string) wp_unslash( $_GET['msg'] ) ); ?></p></div>
 			<?php endif; ?>
 
+			<?php
+			$is_all_tab        = $filters['statut'] === '' && $filters['is_incomplete'] === '';
+			$is_online_tab     = $filters['statut'] === 'en_ligne';
+			$is_offline_tab    = $filters['statut'] === 'hors_ligne';
+			$is_incomplete_tab = $filters['is_incomplete'] === '1';
+			$kpi_style         = static fn( bool $active ): string => 'margin:0;padding:12px 16px;text-decoration:none;color:inherit;display:block;' . ( $active ? 'border-color:#2271b1;box-shadow:0 0 0 1px #2271b1;' : '' );
+			?>
 			<div style="display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;">
-				<div class="card" style="margin:0;padding:12px 16px;"><strong><?php echo esc_html( (string) $stats['total'] ); ?></strong><br><span class="description">Total fiches</span></div>
-				<div class="card" style="margin:0;padding:12px 16px;"><strong style="color:#0a7a3f;"><?php echo esc_html( (string) $stats['en_ligne'] ); ?></strong><br><span class="description">En ligne</span></div>
-				<div class="card" style="margin:0;padding:12px 16px;"><strong style="color:#646970;"><?php echo esc_html( (string) $stats['hors_ligne'] ); ?></strong><br><span class="description">Hors ligne</span></div>
-				<div class="card" style="margin:0;padding:12px 16px;"><strong style="color:#b35900;"><?php echo esc_html( (string) $stats['incomplete'] ); ?></strong><br><span class="description">Incomplètes</span></div>
-				<div class="card" style="margin:0;padding:12px 16px;"><strong><?php echo esc_html( (string) $stats['villes_total'] ); ?></strong> (<?php echo esc_html( (string) $stats['villes_actives'] ); ?> actives)<br><span class="description">Villes</span></div>
+				<a class="card" style="<?php echo esc_attr( $kpi_style( $is_all_tab ) ); ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>"><strong><?php echo esc_html( (string) $stats['total'] ); ?></strong><br><span class="description">Total fiches</span></a>
+				<a class="card" style="<?php echo esc_attr( $kpi_style( $is_online_tab ) ); ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&statut=en_ligne' ) ); ?>"><strong style="color:#0a7a3f;"><?php echo esc_html( (string) $stats['en_ligne'] ); ?></strong><br><span class="description">En ligne</span></a>
+				<a class="card" style="<?php echo esc_attr( $kpi_style( $is_offline_tab ) ); ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&statut=hors_ligne' ) ); ?>"><strong style="color:#646970;"><?php echo esc_html( (string) $stats['hors_ligne'] ); ?></strong><br><span class="description">Hors ligne</span></a>
+				<a class="card" style="<?php echo esc_attr( $kpi_style( $is_incomplete_tab ) ); ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&incomplete=1' ) ); ?>"><strong style="color:#b35900;"><?php echo esc_html( (string) $stats['incomplete'] ); ?></strong><br><span class="description">Incomplètes</span></a>
+				<a class="card" style="margin:0;padding:12px 16px;text-decoration:none;color:inherit;display:block;" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&active_only=1' ) ); ?>"><strong><?php echo esc_html( (string) $stats['villes_total'] ); ?></strong> (<?php echo esc_html( (string) $stats['villes_actives'] ); ?> actives)<br><span class="description">Villes</span></a>
 				<div class="card" style="margin:0;padding:12px 16px;"><strong><?php echo esc_html( (string) $stats['redirects'] ); ?></strong><br><span class="description">Redirections 301/410</span></div>
 			</div>
+
+			<ul class="subsubsub">
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>" class="<?php echo $is_all_tab ? 'current' : ''; ?>">Toutes <span class="count">(<?php echo esc_html( (string) $stats['total'] ); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&statut=en_ligne' ) ); ?>" class="<?php echo $is_online_tab ? 'current' : ''; ?>">En ligne <span class="count">(<?php echo esc_html( (string) $stats['en_ligne'] ); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&statut=hors_ligne' ) ); ?>" class="<?php echo $is_offline_tab ? 'current' : ''; ?>">Hors ligne <span class="count">(<?php echo esc_html( (string) $stats['hors_ligne'] ); ?>)</span></a> |</li>
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&incomplete=1' ) ); ?>" class="<?php echo $is_incomplete_tab ? 'current' : ''; ?>">Incomplètes <span class="count">(<?php echo esc_html( (string) $stats['incomplete'] ); ?>)</span></a></li>
+			</ul>
+			<br class="clear" />
 
 			<form method="get" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 				<input type="hidden" name="page" value="cad-creches" />
@@ -126,7 +143,7 @@ final class Admin_Creches_Page {
 						<th>État</th>
 						<th style="width:105px;">Statut</th>
 						<th style="width:90px;">GPS</th>
-						<th style="width:110px;">Actions</th>
+						<th style="width:225px;">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -168,7 +185,26 @@ final class Admin_Creches_Page {
 									<?php endif; ?>
 								</td>
 								<td>
-									<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches&action=edit&id=' . (int) $item->id ) ); ?>">Modifier</a>
+									<?php
+									$edit_url   = admin_url( 'admin.php?page=cad-creches&action=edit&id=' . (int) $item->id );
+									$toggle_url = wp_nonce_url(
+										admin_url( 'admin-post.php?action=cad_toggle_creche_status&id=' . (int) $item->id ),
+										'cad_toggle_creche_' . (int) $item->id
+									);
+									$item_dept  = Departments_Data::get_by_code( (string) $item->departement_code );
+									$public_url = ( $item->statut === 'en_ligne' && $item_dept && ! empty( $item->ville_slug ) )
+										? home_url( '/creche/' . $item_dept['slug'] . '/' . $item->ville_slug . '/' . $item->slug . '/' )
+										: '';
+									?>
+									<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+										<a class="button button-small" href="<?php echo esc_url( $edit_url ); ?>">Modifier</a>
+										<?php if ( $public_url !== '' ) : ?>
+											<a class="button button-small" href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir ↗</a>
+										<?php endif; ?>
+										<a class="button button-small" href="<?php echo esc_url( $toggle_url ); ?>">
+											<?php echo $item->statut === 'en_ligne' ? esc_html__( 'Dépublier', 'creche-adoree-directory' ) : esc_html__( 'Publier', 'creche-adoree-directory' ); ?>
+										</a>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach; ?>
@@ -205,10 +241,20 @@ final class Admin_Creches_Page {
 		if ( ! $creche ) {
 			wp_die( esc_html__( 'Fiche introuvable.', 'creche-adoree-directory' ) );
 		}
+		$ville      = $this->villes->find_by_id( (int) $creche->ville_id );
+		$dept       = $ville ? Departments_Data::get_by_code( (string) $ville->departement_code ) : null;
+		$public_url = ( $creche->statut === 'en_ligne' && $ville && $dept )
+			? home_url( '/creche/' . $dept['slug'] . '/' . $ville->slug . '/' . $creche->slug . '/' )
+			: '';
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( sprintf( 'Modifier : %s (%s)', $creche->nom, $creche->code_c ) ); ?></h1>
-			<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>">&larr; Retour à la liste</a></p>
+			<p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>">&larr; Retour à la liste</a>
+				<?php if ( $public_url !== '' ) : ?>
+					<a class="button button-secondary" href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir la fiche publique ↗</a>
+				<?php endif; ?>
+			</p>
 
 			<?php if ( ! empty( $_GET['msg'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( (string) wp_unslash( $_GET['msg'] ) ); ?></p></div>
@@ -250,7 +296,22 @@ final class Admin_Creches_Page {
 						</td>
 					</tr>
 					<tr><th>Les + de la crèche</th><td><textarea name="avantages" rows="4" class="large-text"><?php echo esc_textarea( (string) ( $creche->avantages ?? '' ) ); ?></textarea></td></tr>
-					<tr><th>Description de l'EAJE</th><td><textarea name="description" rows="8" class="large-text"><?php echo esc_textarea( (string) ( $creche->description ?? '' ) ); ?></textarea></td></tr>
+					<tr>
+						<th>Description de l'EAJE</th>
+						<td>
+							<?php
+							wp_editor(
+								(string) ( $creche->description ?? '' ),
+								'cad_creche_description',
+								array(
+									'textarea_name' => 'description',
+									'textarea_rows' => 10,
+									'media_buttons' => false,
+								)
+							);
+							?>
+						</td>
+					</tr>
 				</table>
 				<?php submit_button( 'Enregistrer les modifications' ); ?>
 			</form>
@@ -406,6 +467,29 @@ final class Admin_Creches_Page {
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=cad-creches&msg=' . rawurlencode( 'Fiche supprimée.' ) ) );
+		exit;
+	}
+
+	public function handle_toggle_status(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Accès non autorisé.', 'creche-adoree-directory' ) );
+		}
+
+		$id = (int) ( $_GET['id'] ?? 0 );
+		check_admin_referer( 'cad_toggle_creche_' . $id );
+
+		$existing = $this->creches->find_by_id( $id );
+		if ( $existing ) {
+			$next = $existing->statut === 'en_ligne' ? 'hors_ligne' : 'en_ligne';
+			$this->creches->update( $id, array( 'statut' => $next ) );
+			$msg = $next === 'en_ligne' ? 'Fiche publiée en ligne.' : 'Fiche repassée hors ligne.';
+		} else {
+			$msg = 'Fiche introuvable.';
+		}
+
+		$referer  = wp_get_referer();
+		$redirect = $referer ? add_query_arg( 'msg', $msg, remove_query_arg( array( 'msg', '_wpnonce' ), $referer ) ) : admin_url( 'admin.php?page=cad-creches&msg=' . rawurlencode( $msg ) );
+		wp_safe_redirect( $redirect );
 		exit;
 	}
 }

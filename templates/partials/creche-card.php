@@ -23,7 +23,7 @@ $type_label = ! empty( $cad_item->type_libelle )
 	? (string) $cad_item->type_libelle
 	: ( $cad_item->type_etablissement === 'micro_creche' ? 'Micro-crèche' : 'Crèche collective' );
 ?>
-<article class="cad-card">
+<article class="cad-card" data-type="<?php echo esc_attr( (string) $cad_item->type_etablissement ); ?>" data-partenaire="<?php echo ! empty( $cad_item->is_partenaire ) ? '1' : '0'; ?>">
 	<div>
 		<div class="cad-pills" style="margin-top:0;margin-bottom:10px;">
 			<span class="cad-pill"><?php echo esc_html( $type_label ); ?></span>

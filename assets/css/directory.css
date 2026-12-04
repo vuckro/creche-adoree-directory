@@ -9,13 +9,115 @@
 }
 
 .cad-hero {
-  background: linear-gradient(180deg, #EDF3F9 0%, #F7FAFD 100%);
-  padding: 36px 0 42px;
-  border-bottom: 1px solid var(--line, #D4E1EE);
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 88% 12%, rgba(35, 87, 137, 0.08) 0%, transparent 46%),
+    linear-gradient(180deg, #E8F0F8 0%, #F4F8FC 100%);
+  padding: 36px 0 64px;
 }
 
 .cad-hero--fiche {
-  padding: 34px 0 38px;
+  padding: 34px 0 62px;
+}
+
+.cad-hero--search {
+  padding-bottom: 68px;
+}
+
+.cad-hero-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.cad-hero-wave svg {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+
+.cad-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.cad-hero__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.cad-hero-card {
+  background: #FFFFFF;
+  border: 1px solid var(--line, #D4E1EE);
+  border-radius: 22px;
+  padding: 22px 24px;
+  box-shadow: 0 12px 28px rgba(22, 46, 71, 0.06);
+}
+
+.cad-hero-card__title {
+  font-family: 'Bricolage Grotesque', Poppins, system-ui, sans-serif;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink, #162E47);
+  margin: 0 0 14px;
+}
+
+.cad-hero-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.cad-hero-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #EDF3F9;
+}
+
+.cad-hero-stat:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.cad-hero-stat dt {
+  font-size: 0.9rem;
+  color: var(--muted, #4B647E);
+  margin: 0;
+}
+
+.cad-hero-stat dd {
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink, #162E47);
+  margin: 0;
+  text-align: right;
+}
+
+.cad-hero-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cad-hero-card__actions .cad-btn-primary,
+.cad-hero-card__actions .cad-btn-secondary {
+  flex: 1 1 auto;
+  padding: 11px 16px;
+  font-size: 0.92rem;
 }
 
 .cad-breadcrumb {
@@ -293,17 +395,91 @@
 .cad-card {
   background: #FFFFFF;
   border: 1px solid var(--line, #D4E1EE);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 16px rgba(22, 46, 71, 0.03);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cad-card[hidden],
+.cad-link-tile[hidden] {
+  display: none;
 }
 
 .cad-card:hover {
   border-color: #9BB7D4;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(22, 46, 71, 0.07);
+}
+
+.cad-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cad-section-bar .cad-h2-rule {
+  margin-bottom: 0;
+}
+
+.cad-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cad-filter-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #D4E1EE);
+  background: #FFFFFF;
+  color: var(--ink, #162E47);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.cad-filter-btn:hover {
+  border-color: var(--primary, #235789);
+  background: #F4F8FC;
+}
+
+.cad-filter-btn.is-active {
+  background: var(--primary, #235789);
+  border-color: var(--primary, #235789);
+  color: #FFFFFF;
+}
+
+.cad-paginate-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.cad-paginate-info {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #4B647E);
+  margin: 0;
+}
+
+.cad-paginate-btn {
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.94rem;
 }
 
 .cad-card__title {
@@ -368,6 +544,7 @@
 .cad-link-tile__count {
   font-size: 0.85rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--primary, #235789);
   background: #EDF3F9;
   padding: 4px 10px;
@@ -521,6 +698,10 @@
 }
 
 @media (max-width: 980px) {
+  .cad-hero__grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
   .cad-search-form {
     grid-template-columns: 1fr 1fr;
   }
@@ -545,7 +726,13 @@
     padding: 0 16px;
   }
   .cad-hero {
-    padding: 24px 0 28px;
+    padding: 24px 0 48px;
+  }
+  .cad-hero-wave svg {
+    height: 24px;
+  }
+  .cad-hero-card {
+    padding: 18px;
   }
   .cad-section {
     padding: 34px 0;

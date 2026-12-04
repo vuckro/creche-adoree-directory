@@ -335,8 +335,102 @@
     });
   }
 
+  function setupProgressiveLists() {
+    var grids = document.querySelectorAll('[data-cad-paginate]');
+    grids.forEach(function (grid) {
+      var pageSize = parseInt(grid.dataset.cadPaginate || '9', 10);
+      var itemLabel = grid.dataset.cadItemLabel || 'éléments';
+      var items = Array.prototype.slice.call(grid.children);
+      if (!items.length || !pageSize) return;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'cad-paginate-wrap';
+
+      var info = document.createElement('p');
+      info.className = 'cad-paginate-info';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cad-btn-secondary cad-paginate-btn';
+
+      wrap.appendChild(info);
+      wrap.appendChild(btn);
+      grid.parentNode.insertBefore(wrap, grid.nextSibling);
+
+      var activeFilter = 'all';
+      var shownLimit = pageSize;
+
+      function matchesFilter(el) {
+        if (activeFilter === 'all') return true;
+        if (activeFilter === 'partenaire') return el.dataset.partenaire === '1';
+        return el.dataset.type === activeFilter;
+      }
+
+      function render() {
+        var matching = items.filter(matchesFilter);
+        var visibleCount = 0;
+
+        items.forEach(function (el) {
+          el.hidden = true;
+        });
+
+        matching.forEach(function (el, idx) {
+          if (idx < shownLimit) {
+            el.hidden = false;
+            visibleCount++;
+          }
+        });
+
+        var total = matching.length;
+        var remaining = Math.max(0, total - visibleCount);
+        info.textContent = 'Affichage de ' + visibleCount + ' sur ' + total + ' ' + itemLabel;
+
+        if (total <= pageSize && activeFilter === 'all') {
+          wrap.hidden = true;
+          return;
+        }
+        wrap.hidden = false;
+
+        if (remaining > 0) {
+          var nextBatch = Math.min(pageSize, remaining);
+          btn.textContent = 'Afficher ' + nextBatch + ' de plus';
+          btn.hidden = false;
+        } else {
+          btn.hidden = true;
+        }
+      }
+
+      btn.addEventListener('click', function () {
+        shownLimit += pageSize;
+        render();
+      });
+
+      if (grid.id) {
+        var filterBar = document.querySelector('[data-cad-filter-target="#' + grid.id + '"]');
+        if (filterBar) {
+          var filterBtns = filterBar.querySelectorAll('.cad-filter-btn');
+          filterBtns.forEach(function (fBtn) {
+            fBtn.addEventListener('click', function () {
+              activeFilter = fBtn.dataset.filter || 'all';
+              shownLimit = pageSize;
+              filterBtns.forEach(function (other) {
+                var isActive = other === fBtn;
+                other.classList.toggle('is-active', isActive);
+                other.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+              });
+              render();
+            });
+          });
+        }
+      }
+
+      render();
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     setupAutocomplete();
     setupLazyMaps();
+    setupProgressiveLists();
   });
 })();

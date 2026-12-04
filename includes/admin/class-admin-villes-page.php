@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CrecheAdoree\Directory\Admin;
 
 use CrecheAdoree\Directory\Data\Departments_Data;
+use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Ville_Repository;
 
 defined( 'ABSPATH' ) || exit;
@@ -42,6 +43,7 @@ final class Admin_Villes_Page {
 		$filters = array(
 			'departement_code' => isset( $_GET['dept'] ) ? sanitize_text_field( (string) wp_unslash( $_GET['dept'] ) ) : '',
 			'has_seo'          => isset( $_GET['has_seo'] ) ? sanitize_text_field( (string) wp_unslash( $_GET['has_seo'] ) ) : '',
+			'active_only'      => isset( $_GET['active_only'] ) ? sanitize_text_field( (string) wp_unslash( $_GET['active_only'] ) ) : '',
 			'search'           => isset( $_GET['s'] ) ? sanitize_text_field( (string) wp_unslash( $_GET['s'] ) ) : '',
 			'limit'            => $limit,
 			'offset'           => $offset,
@@ -51,11 +53,21 @@ final class Admin_Villes_Page {
 		$total_items = $this->villes->count_all( $filters );
 		$total_pages = max( 1, (int) ceil( $total_items / $limit ) );
 		$depts       = Departments_Data::get_all();
+		$is_all      = $filters['active_only'] === '' && $filters['has_seo'] === '';
+		$is_active   = $filters['active_only'] === '1';
+		$is_no_seo   = $filters['has_seo'] === '0';
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Annuaire — Villes & Textes SEO', 'creche-adoree-directory' ); ?></h1>
 
-			<form method="get" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;">
+			<ul class="subsubsub">
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes' ) ); ?>" class="<?php echo $is_all ? 'current' : ''; ?>">Toutes</a> |</li>
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&active_only=1' ) ); ?>" class="<?php echo $is_active ? 'current' : ''; ?>">Actives en ligne</a> |</li>
+				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&has_seo=0' ) ); ?>" class="<?php echo $is_no_seo ? 'current' : ''; ?>">Sans texte SEO</a></li>
+			</ul>
+			<br class="clear" />
+
+			<form method="get" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 				<input type="hidden" name="page" value="cad-villes" />
 				<input type="search" name="s" value="<?php echo esc_attr( $filters['search'] ); ?>" placeholder="Nom, CP, slug..." />
 				<select name="dept">
@@ -65,6 +77,10 @@ final class Admin_Villes_Page {
 							<?php echo esc_html( $d['code'] . ' — ' . $d['nom'] ); ?>
 						</option>
 					<?php endforeach; ?>
+				</select>
+				<select name="active_only">
+					<option value="">Statut : Toutes</option>
+					<option value="1" <?php selected( $filters['active_only'], '1' ); ?>>Actives en ligne uniquement</option>
 				</select>
 				<select name="has_seo">
 					<option value="">Texte SEO : Tous</option>
@@ -81,9 +97,9 @@ final class Admin_Villes_Page {
 						<th>Slug</th>
 						<th style="width:75px;">Dépt</th>
 						<th style="width:110px;">CP principal</th>
-						<th style="width:130px;">Crèches (En ligne / Total)</th>
+						<th style="width:140px;">Crèches (En ligne / Total)</th>
 						<th style="width:110px;">Texte SEO</th>
-						<th style="width:100px;">Actions</th>
+						<th style="width:170px;">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -91,9 +107,20 @@ final class Admin_Villes_Page {
 						<tr><td colspan="7"><?php esc_html_e( 'Aucune ville trouvée.', 'creche-adoree-directory' ); ?></td></tr>
 					<?php else : ?>
 						<?php foreach ( $items as $v ) : ?>
+							<?php
+							$v_dept     = Departments_Data::get_by_code( (string) $v->departement_code );
+							$public_url = '';
+							if ( (int) $v->nb_en_ligne > 0 && $v_dept ) {
+								$public_url = ( (string) $v->slug === '75000-paris' )
+									? home_url( '/creche/paris/' )
+									: home_url( '/creche/' . $v_dept['slug'] . '/' . $v->slug . '/' );
+							}
+							?>
 							<tr>
 								<td>
-									<strong><?php echo esc_html( (string) $v->nom ); ?></strong>
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&action=edit&id=' . (int) $v->id ) ); ?>">
+										<strong><?php echo esc_html( (string) $v->nom ); ?></strong>
+									</a>
 									<?php if ( ! empty( $v->is_plm_parent ) ) : ?>
 										<span class="description">(Ville mère PLM)</span>
 									<?php endif; ?>
@@ -109,7 +136,14 @@ final class Admin_Villes_Page {
 										<span style="color:#646970;">Vide</span>
 									<?php endif; ?>
 								</td>
-								<td><a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&action=edit&id=' . (int) $v->id ) ); ?>">Éditer SEO</a></td>
+								<td>
+									<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+										<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&action=edit&id=' . (int) $v->id ) ); ?>">Éditer SEO</a>
+										<?php if ( $public_url !== '' ) : ?>
+											<a class="button button-small" href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir ↗</a>
+										<?php endif; ?>
+									</div>
+								</td>
 							</tr>
 						<?php endforeach; ?>
 					<?php endif; ?>
@@ -145,10 +179,25 @@ final class Admin_Villes_Page {
 		if ( ! $ville ) {
 			wp_die( esc_html__( 'Ville introuvable.', 'creche-adoree-directory' ) );
 		}
+		$dept       = Departments_Data::get_by_code( (string) $ville->departement_code );
+		$is_active  = ! empty( $ville->is_plm_parent )
+			? ! empty( $this->villes->get_active_arrondissements( (int) $ville->id ) )
+			: ! empty( ( new Creche_Repository() )->get_by_ville( (int) $ville->id, true ) );
+		$public_url = '';
+		if ( $is_active && $dept ) {
+			$public_url = ( (string) $ville->slug === '75000-paris' )
+				? home_url( '/creche/paris/' )
+				: home_url( '/creche/' . $dept['slug'] . '/' . $ville->slug . '/' );
+		}
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( sprintf( 'Texte SEO — %s (%s)', $ville->nom, $ville->slug ) ); ?></h1>
-			<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes' ) ); ?>">&larr; Retour à la liste des villes</a></p>
+			<p style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes' ) ); ?>">&larr; Retour à la liste des villes</a>
+				<?php if ( $public_url !== '' ) : ?>
+					<a class="button button-secondary" href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir la page ville ↗</a>
+				<?php endif; ?>
+			</p>
 
 			<?php if ( ! empty( $_GET['msg'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( (string) wp_unslash( $_GET['msg'] ) ); ?></p></div>

@@ -36,11 +36,17 @@ final class Template_Loader {
 		add_action( 'template_redirect', array( $this, 'resolve_context' ), 20 );
 		add_filter( 'template_include', array( $this, 'include_template' ), 99 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ), 20 );
+		add_action( 'admin_bar_menu', array( $this, 'add_admin_bar_links' ), 85 );
 		add_filter( 'pre_get_document_title', array( $this, 'filter_document_title' ), 99 );
 		add_action( 'wp_head', array( $this, 'render_seo_head' ), 1 );
+		add_filter( 'slim_seo_meta_title', array( $this, 'filter_slim_seo_title' ), 99 );
 		add_filter( 'slim_seo_canonical_url', array( $this, 'filter_slim_seo_canonical' ), 99 );
 		add_filter( 'slim_seo_meta_description', array( $this, 'filter_slim_seo_description' ), 99 );
 		add_filter( 'slim_seo_robots_index', array( $this, 'filter_slim_seo_robots_index' ), 99 );
+		add_filter( 'slim_seo_open_graph_title', array( $this, 'filter_slim_seo_title' ), 99 );
+		add_filter( 'slim_seo_open_graph_description', array( $this, 'filter_slim_seo_og_description' ), 99 );
+		add_filter( 'slim_seo_open_graph_url', array( $this, 'filter_slim_seo_og_url' ), 99 );
+		add_filter( 'slim_seo_open_graph_type', array( $this, 'filter_slim_seo_og_type' ), 99 );
 	}
 
 	/**
@@ -81,22 +87,23 @@ final class Template_Loader {
 			}
 
 			$this->context = array(
-				'view'        => 'search',
-				'title'       => 'Rechercher une crèche en France | Crèche Adorée',
-				'description' => 'Trouvez une place en crèche ou micro-crèche parmi notre réseau de partenaires partout en France. Recherche par ville, adresse et rayon.',
-				'canonical'   => home_url( '/creche/' ),
-				'noindex'     => $has_params,
-				'has_map'     => true,
-				'query'       => array(
+				'view'         => 'search',
+				'title'        => 'Rechercher une crèche en France | Crèche Adorée',
+				'description'  => 'Trouvez une place en crèche ou micro-crèche parmi notre réseau de partenaires partout en France. Recherche par ville, adresse et rayon.',
+				'canonical'    => home_url( '/creche/' ),
+				'noindex'      => $has_params,
+				'has_map'      => true,
+				'query'        => array(
 					'q'     => $q,
 					'lat'   => $lat,
 					'lng'   => $lng,
 					'rayon' => $rayon,
 					'type'  => $type,
 				),
-				'has_params'  => $has_params,
-				'results'     => $results,
-				'departments' => $villes->get_active_departments(),
+				'has_params'   => $has_params,
+				'results'      => $results,
+				'departments'  => $villes->get_active_departments(),
+				'total_online' => (int) ( $creches->get_stats()['en_ligne'] ?? 0 ),
 			);
 			return;
 		}
@@ -113,10 +120,12 @@ final class Template_Loader {
 				return;
 			}
 
+			$in_dept = Departments_Data::in_label( $dept['code'] );
+
 			$this->context = array(
 				'view'        => 'departement',
-				'title'       => sprintf( 'Crèches en %s : liste des villes | Crèche Adorée', $dept['nom'] ),
-				'description' => sprintf( 'Découvrez les villes disposant de crèches et micro-crèches en %s (%s) : adresses et inscription en ligne.', $dept['nom'], $dept['code'] ),
+				'title'       => sprintf( 'Crèches %s : liste des villes | Crèche Adorée', $in_dept ),
+				'description' => sprintf( 'Découvrez les établissements et arrondissements ou villes disposant de crèches et micro-crèches %s (%s) : adresses et inscription en ligne.', $in_dept, $dept['code'] ),
 				'canonical'   => home_url( '/creche/' . $dept['slug'] . '/' ),
 				'noindex'     => false,
 				'has_map'     => false,
@@ -139,20 +148,22 @@ final class Template_Loader {
 			$arrondissements = $is_plm_parent ? $villes->get_active_arrondissements( (int) $ville->id ) : array();
 			$ville_creches   = $is_plm_parent ? array() : $creches->get_by_ville( (int) $ville->id, true );
 			$parent_ville    = ! empty( $ville->ville_mere_id ) ? $villes->find_by_id( (int) $ville->ville_mere_id ) : null;
-			$nearby_villes   = $villes->get_nearby_active_villes( $ville, 6 );
+			$nearby_villes   = $villes->get_nearby_active_villes( $ville, 12 );
 			$limitrophes     = ( ! $is_plm_parent && count( $ville_creches ) === 1 )
 				? $creches->get_nearby_outside_ville( $ville, 15.0, 6 )
 				: array();
 
-			$count = count( $ville_creches );
-			$title = $is_plm_parent
+			$count        = count( $ville_creches );
+			$creches_lbl  = Departments_Data::pluralize( $count, 'crèche', 'crèches' );
+			$etab_lbl     = Departments_Data::pluralize( $count, 'crèche et micro-crèche', 'crèches et micro-crèches' );
+			$title        = $is_plm_parent
 				? sprintf( 'Crèche à %s : arrondissements | Crèche Adorée', $ville->nom )
-				: sprintf( 'Crèche à %s (%s) : %d crèches et micro-crèches | Crèche Adorée', $ville->nom, $ville->code_postal_principal, $count );
-			$desc  = $is_plm_parent
+				: sprintf( 'Crèche à %s (%s) : %s et micro-crèches | Crèche Adorée', $ville->nom, $ville->code_postal_principal, $creches_lbl );
+			$desc         = $is_plm_parent
 				? sprintf( 'Trouvez une crèche ou micro-crèche à %s par arrondissement : liste complète et inscription en ligne.', $ville->nom )
 				: ( ! empty( $ville->meta_description )
 					? (string) $ville->meta_description
-					: sprintf( 'Découvrez %d crèche(s) et micro-crèche(s) à %s (%s) : carte interactive, adresses et inscription en ligne.', $count, $ville->nom, $ville->code_postal_principal ) );
+					: sprintf( 'Découvrez %s à %s (%s) : carte interactive, adresses et inscription en ligne.', $etab_lbl, $ville->nom, $ville->code_postal_principal ) );
 
 			$this->context = array(
 				'view'            => 'ville',
@@ -292,7 +303,7 @@ final class Template_Loader {
 			CAD_VERSION
 		);
 
-		if ( ! empty( $this->context['has_map'] ) || $this->context['view'] === 'search' ) {
+		if ( ! empty( $this->context['has_map'] ) || in_array( $this->context['view'], array( 'search', 'departement', 'ville' ), true ) ) {
 			wp_enqueue_script(
 				'cad-directory-map',
 				CAD_PLUGIN_URL . 'assets/js/directory-map.js',
@@ -333,6 +344,73 @@ final class Template_Loader {
 		}
 	}
 
+	public function add_admin_bar_links( \WP_Admin_Bar $bar ): void {
+		if ( is_admin() || ! current_user_can( 'manage_options' ) || $this->context === null ) {
+			return;
+		}
+
+		$view = (string) ( $this->context['view'] ?? '' );
+
+		if ( $view === 'fiche' && ! empty( $this->context['creche']->id ) ) {
+			$bar->add_node(
+				array(
+					'id'    => 'cad-edit-current',
+					'title' => __( 'Modifier cette crèche', 'creche-adoree-directory' ),
+					'href'  => admin_url( 'admin.php?page=cad-creches&action=edit&id=' . (int) $this->context['creche']->id ),
+				)
+			);
+			if ( ! empty( $this->context['ville']->id ) ) {
+				$bar->add_node(
+					array(
+						'id'     => 'cad-edit-ville',
+						'parent' => 'cad-edit-current',
+						'title'  => __( 'Éditer la ville (SEO)', 'creche-adoree-directory' ),
+						'href'   => admin_url( 'admin.php?page=cad-villes&action=edit&id=' . (int) $this->context['ville']->id ),
+					)
+				);
+			}
+			return;
+		}
+
+		if ( $view === 'ville' && ! empty( $this->context['ville']->id ) ) {
+			$bar->add_node(
+				array(
+					'id'    => 'cad-edit-current',
+					'title' => __( 'Éditer cette ville (SEO)', 'creche-adoree-directory' ),
+					'href'  => admin_url( 'admin.php?page=cad-villes&action=edit&id=' . (int) $this->context['ville']->id ),
+				)
+			);
+			$bar->add_node(
+				array(
+					'id'     => 'cad-manage-creches',
+					'parent' => 'cad-edit-current',
+					'title'  => __( 'Voir les crèches du département', 'creche-adoree-directory' ),
+					'href'   => admin_url( 'admin.php?page=cad-creches&dept=' . rawurlencode( (string) ( $this->context['dept']['code'] ?? '' ) ) ),
+				)
+			);
+			return;
+		}
+
+		if ( in_array( $view, array( 'departement', 'search' ), true ) ) {
+			$dept_code = (string) ( $this->context['dept']['code'] ?? '' );
+			$bar->add_node(
+				array(
+					'id'    => 'cad-edit-current',
+					'title' => __( 'Gérer l\'annuaire', 'creche-adoree-directory' ),
+					'href'  => admin_url( 'admin.php?page=cad-creches' . ( $dept_code !== '' ? '&dept=' . rawurlencode( $dept_code ) : '' ) ),
+				)
+			);
+			$bar->add_node(
+				array(
+					'id'     => 'cad-manage-villes',
+					'parent' => 'cad-edit-current',
+					'title'  => __( 'Villes & Textes SEO', 'creche-adoree-directory' ),
+					'href'   => admin_url( 'admin.php?page=cad-villes' . ( $dept_code !== '' ? '&dept=' . rawurlencode( $dept_code ) : '' ) ),
+				)
+			);
+		}
+	}
+
 	public function filter_document_title( string $title ): string {
 		if ( $this->context !== null && ! empty( $this->context['title'] ) ) {
 			return (string) $this->context['title'];
@@ -356,12 +434,40 @@ final class Template_Loader {
 		}
 	}
 
+	public function filter_slim_seo_title( string $title ): string {
+		if ( $this->context !== null && ! empty( $this->context['title'] ) ) {
+			return (string) $this->context['title'];
+		}
+		return $title;
+	}
+
 	public function filter_slim_seo_canonical( string $url ): string {
 		return $this->context !== null ? '' : $url;
 	}
 
 	public function filter_slim_seo_description( string $desc ): string {
 		return $this->context !== null ? '' : $desc;
+	}
+
+	public function filter_slim_seo_og_description( string $desc ): string {
+		if ( $this->context !== null && ! empty( $this->context['description'] ) ) {
+			return (string) $this->context['description'];
+		}
+		return $desc;
+	}
+
+	public function filter_slim_seo_og_url( string $url ): string {
+		if ( $this->context !== null && ! empty( $this->context['canonical'] ) ) {
+			return (string) $this->context['canonical'];
+		}
+		return $url;
+	}
+
+	public function filter_slim_seo_og_type( string $type ): string {
+		if ( $this->context !== null ) {
+			return 'website';
+		}
+		return $type;
 	}
 
 	public function filter_slim_seo_robots_index( mixed $index ): mixed {
