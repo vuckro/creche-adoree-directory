@@ -219,13 +219,17 @@ final class Admin_Creches_Page {
 							?>
 							<tr>
 								<td class="column-primary has-row-actions" data-colname="Établissement">
-									<strong><a class="row-title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $item->nom ); ?></a></strong>
-									<?php if ( ! empty( $item->is_incomplete ) ) : ?>
-										<span class="cad-tag cad-tag--warning">Incomplète</span>
-									<?php endif; ?>
-									<?php if ( ! empty( $item->gestionnaire ) ) : ?>
-										<span class="cad-row-sub"><?php echo esc_html( (string) $item->gestionnaire ); ?></span>
-									<?php endif; ?>
+									<div class="cad-row-head">
+										<div class="cad-row-title-line">
+											<strong><a class="row-title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $item->nom ); ?></a></strong>
+											<?php if ( ! empty( $item->is_incomplete ) ) : ?>
+												<span class="cad-tag cad-tag--warning">Incomplète</span>
+											<?php endif; ?>
+										</div>
+										<?php if ( ! empty( $item->gestionnaire ) ) : ?>
+											<span class="cad-row-sub"><?php echo esc_html( (string) $item->gestionnaire ); ?></span>
+										<?php endif; ?>
+									</div>
 									<div class="row-actions">
 										<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>">Modifier</a></span>
 										<?php if ( $public_url !== '' ) : ?>
@@ -351,10 +355,13 @@ final class Admin_Creches_Page {
 		);
 		?>
 		<div class="wrap cad-admin cad-edit">
-			<h1 class="wp-heading-inline"><?php echo esc_html( (string) $creche->nom ); ?></h1>
-			<span class="cad-status <?php echo $is_online ? 'cad-status--online' : 'cad-status--offline'; ?>"><?php echo $is_online ? 'En ligne' : 'Hors ligne'; ?></span>
-			<a class="page-title-action" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>">&larr; Toutes les crèches</a>
-			<hr class="wp-header-end" />
+			<div class="cad-edit-header">
+				<div class="cad-edit-header__left">
+					<h1><?php echo esc_html( (string) $creche->nom ); ?></h1>
+					<span class="cad-status <?php echo $is_online ? 'cad-status--online' : 'cad-status--offline'; ?>"><?php echo $is_online ? 'En ligne' : 'Hors ligne'; ?></span>
+				</div>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>">&larr; Toutes les crèches</a>
+			</div>
 
 			<?php $this->render_notice(); ?>
 
@@ -475,11 +482,11 @@ final class Admin_Creches_Page {
 								<div class="postbox-header"><h2>Publication</h2></div>
 								<div class="inside">
 									<div class="cad-status-choice" role="radiogroup" aria-label="Statut de publication">
-										<label>
+										<label class="cad-status-choice__online">
 											<input type="radio" name="statut" value="en_ligne" <?php checked( $creche->statut, 'en_ligne' ); ?> />
 											<span><strong>En ligne</strong><small>Page indexable (200), présente dans le sitemap.</small></span>
 										</label>
-										<label>
+										<label class="cad-status-choice__offline">
 											<input type="radio" name="statut" value="hors_ligne" <?php checked( $creche->statut, 'hors_ligne' ); ?> />
 											<span><strong>Hors ligne</strong><small>Aucune page publique (404), hors sitemap.</small></span>
 										</label>

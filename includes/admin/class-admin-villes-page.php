@@ -171,11 +171,15 @@ final class Admin_Villes_Page {
 							?>
 							<tr>
 								<td class="column-primary has-row-actions" data-colname="Ville">
-									<strong><a class="row-title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $v->nom ); ?></a></strong>
-									<?php if ( ! empty( $v->is_plm_parent ) ) : ?>
-										<span class="cad-tag cad-tag--muted">Ville à arrondissements</span>
-									<?php endif; ?>
-									<span class="cad-row-sub"><?php echo esc_html( 'CP ' . $v->code_postal_principal ); ?></span>
+									<div class="cad-row-head">
+										<div class="cad-row-title-line">
+											<strong><a class="row-title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $v->nom ); ?></a></strong>
+											<?php if ( ! empty( $v->is_plm_parent ) ) : ?>
+												<span class="cad-tag cad-tag--muted">Ville à arrondissements</span>
+											<?php endif; ?>
+										</div>
+										<span class="cad-row-sub"><?php echo esc_html( 'CP ' . $v->code_postal_principal ); ?></span>
+									</div>
 									<div class="row-actions">
 										<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>">Modifier le texte SEO</a></span>
 										<?php if ( $public_url !== '' ) : ?>
@@ -246,10 +250,13 @@ final class Admin_Villes_Page {
 		);
 		?>
 		<div class="wrap cad-admin cad-edit">
-			<h1 class="wp-heading-inline"><?php echo esc_html( 'Crèche ' . $ville->nom ); ?></h1>
-			<span class="cad-status <?php echo $public_url !== '' ? 'cad-status--online' : 'cad-status--offline'; ?>"><?php echo $public_url !== '' ? 'Page en ligne' : 'Page inactive'; ?></span>
-			<a class="page-title-action" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes' ) ); ?>">&larr; Toutes les villes</a>
-			<hr class="wp-header-end" />
+			<div class="cad-edit-header">
+				<div class="cad-edit-header__left">
+					<h1><?php echo esc_html( 'Crèche ' . $ville->nom ); ?></h1>
+					<span class="cad-status <?php echo $public_url !== '' ? 'cad-status--online' : 'cad-status--offline'; ?>"><?php echo $public_url !== '' ? 'Page en ligne' : 'Page inactive'; ?></span>
+				</div>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes' ) ); ?>">&larr; Toutes les villes</a>
+			</div>
 
 			<?php $this->render_notice(); ?>
 
