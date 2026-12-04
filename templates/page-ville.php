@@ -70,59 +70,53 @@ $map_lng      = $ville->longitude !== null ? (float) $ville->longitude : ( ! emp
 <section class="cad-hero">
 	<div class="cad-wrap">
 		<?php include CAD_PLUGIN_DIR . 'templates/partials/breadcrumb.php'; ?>
-		<div class="cad-hero__grid">
-			<div>
-				<h1 class="cad-h1"><?php echo esc_html( 'Crèche ' . $ville->nom ); ?></h1>
-				<div class="cad-h1-rule"></div>
-				<p class="cad-lead">
-					<?php if ( $is_plm_parent ) : ?>
-						<?php echo esc_html( sprintf( 'Retrouvez les %s actifs à %s pour consulter la carte et les fiches détaillées par secteur.', Departments_Data::pluralize( count( $arronds ), 'arrondissement', 'arrondissements' ), $ville->nom ) ); ?>
-					<?php else : ?>
-						<?php echo esc_html( sprintf( 'Consultez %s à %s (%s) : carte IGN interactive, capacités d\'accueil et accompagnement à l\'inscription.', $total_creches === 1 ? 'l\'établissement référencé' : sprintf( 'les %d établissements référencés', $total_creches ), $ville->nom, $cp_display ) ); ?>
-					<?php endif; ?>
-				</p>
-				<div class="cad-pills">
-					<span class="cad-pill"><?php echo esc_html( ( count( $cps ) > 1 && ! $is_arrondissement ? 'Codes postaux : ' : 'Code postal : ' ) . $cp_display ); ?></span>
-					<?php if ( ! $is_plm_parent ) : ?>
-						<span class="cad-pill cad-pill--dist"><?php echo esc_html( Departments_Data::pluralize( $total_creches, 'établissement en ligne', 'établissements en ligne' ) ); ?></span>
-					<?php else : ?>
-						<span class="cad-pill cad-pill--dist"><?php echo esc_html( Departments_Data::pluralize( count( $arronds ), 'arrondissement actif', 'arrondissements actifs' ) ); ?></span>
-					<?php endif; ?>
-				</div>
-			</div>
+		<h1 class="cad-h1"><?php echo esc_html( 'Crèche ' . $ville->nom ); ?></h1>
+		<div class="cad-h1-rule"></div>
+		<p class="cad-lead">
+			<?php if ( $is_plm_parent ) : ?>
+				<?php echo esc_html( sprintf( 'Retrouvez les %s actifs à %s pour consulter la carte et les fiches détaillées par secteur.', Departments_Data::pluralize( count( $arronds ), 'arrondissement', 'arrondissements' ), $ville->nom ) ); ?>
+			<?php else : ?>
+				<?php echo esc_html( sprintf( 'Consultez %s à %s (%s) : carte IGN interactive, capacités d\'accueil et accompagnement à l\'inscription.', $total_creches === 1 ? 'l\'établissement référencé' : sprintf( 'les %d établissements référencés', $total_creches ), $ville->nom, $cp_display ) ); ?>
+			<?php endif; ?>
+		</p>
 
-			<aside class="cad-hero-card">
-				<h2 class="cad-hero-card__title"><?php echo $is_plm_parent ? esc_html( 'Secteurs à ' . $ville->nom ) : esc_html( 'En un coup d\'œil' ); ?></h2>
-				<dl class="cad-hero-stats">
-					<?php if ( $is_plm_parent ) : ?>
-						<div class="cad-hero-stat">
-							<dt>Arrondissements actifs</dt>
-							<dd><?php echo esc_html( (string) count( $arronds ) ); ?></dd>
-						</div>
-					<?php else : ?>
-						<?php if ( $count_coll > 0 ) : ?>
-							<div class="cad-hero-stat">
-								<dt>Crèches collectives</dt>
-								<dd><?php echo esc_html( (string) $count_coll ); ?></dd>
-							</div>
-						<?php endif; ?>
-						<?php if ( $count_micro > 0 ) : ?>
-							<div class="cad-hero-stat">
-								<dt>Micro-crèches</dt>
-								<dd><?php echo esc_html( (string) $count_micro ); ?></dd>
-							</div>
-						<?php endif; ?>
-						<div class="cad-hero-stat">
-							<dt>Partenaires Crèche Adorée</dt>
-							<dd><?php echo esc_html( (string) $count_partner ); ?></dd>
-						</div>
-					<?php endif; ?>
-				</dl>
-				<div class="cad-hero-card__actions">
-					<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
-					<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' ) ); ?>"><?php echo esc_html( 'Tout le ' . $dept['code'] ); ?></a>
+		<div class="cad-hero-meta">
+			<dl class="cad-hero-facts">
+				<div class="cad-hero-fact">
+					<dt><?php echo count( $cps ) > 1 && ! $is_arrondissement ? 'Codes postaux' : 'Code postal'; ?></dt>
+					<dd><?php echo esc_html( $cp_display ); ?></dd>
 				</div>
-			</aside>
+				<?php if ( $is_plm_parent ) : ?>
+					<div class="cad-hero-fact">
+						<dt>Arrondissements actifs</dt>
+						<dd><?php echo esc_html( (string) count( $arronds ) ); ?></dd>
+					</div>
+				<?php else : ?>
+					<div class="cad-hero-fact">
+						<dt>Établissements en ligne</dt>
+						<dd><?php echo esc_html( (string) $total_creches ); ?></dd>
+					</div>
+					<div class="cad-hero-fact">
+						<dt>Répartition</dt>
+						<dd>
+							<?php
+							$parts = array();
+							if ( $count_coll > 0 ) {
+								$parts[] = Departments_Data::pluralize( $count_coll, 'collective', 'collectives' );
+							}
+							if ( $count_micro > 0 ) {
+								$parts[] = Departments_Data::pluralize( $count_micro, 'micro-crèche', 'micro-crèches' );
+							}
+							echo esc_html( implode( ' · ', $parts ) );
+							?>
+						</dd>
+					</div>
+				<?php endif; ?>
+			</dl>
+			<div class="cad-hero-actions">
+				<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
+				<a class="cad-btn-ghost" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' ) ); ?>"><?php echo esc_html( 'Tout le ' . $dept['code'] ); ?></a>
+			</div>
 		</div>
 	</div>
 	<?php include CAD_PLUGIN_DIR . 'templates/partials/hero-wave.php'; ?>
@@ -220,7 +214,7 @@ $map_lng      = $ville->longitude !== null ? (float) $ville->longitude : ( ! emp
 		<div class="cad-wrap">
 			<h2 class="cad-h2">Villes proches</h2>
 			<div class="cad-h2-rule"></div>
-			<div class="cad-grid" data-cad-paginate="6" data-cad-item-label="villes proches">
+			<div class="cad-grid" data-cad-paginate="9" data-cad-item-label="villes proches">
 				<?php foreach ( $nearby_villes as $nv ) : ?>
 					<?php $nv_dept = Departments_Data::get_by_code( (string) $nv->departement_code ); ?>
 					<?php if ( $nv_dept ) : ?>

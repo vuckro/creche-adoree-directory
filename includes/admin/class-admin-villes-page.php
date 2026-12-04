@@ -57,7 +57,11 @@ final class Admin_Villes_Page {
 		$is_active   = $filters['active_only'] === '1';
 		$is_no_seo   = $filters['has_seo'] === '0';
 		?>
-		<div class="wrap">
+		<div class="wrap cad-admin-wrap">
+			<style>
+				.cad-admin-wrap .subsubsub{display:flex;flex-wrap:wrap;gap:4px 10px;float:none;margin:8px 0 12px;}
+				.cad-admin-actions{display:flex;gap:6px;flex-wrap:nowrap;align-items:center;white-space:nowrap;}
+			</style>
 			<h1><?php esc_html_e( 'Annuaire — Villes & Textes SEO', 'creche-adoree-directory' ); ?></h1>
 
 			<ul class="subsubsub">
@@ -65,7 +69,6 @@ final class Admin_Villes_Page {
 				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&active_only=1' ) ); ?>" class="<?php echo $is_active ? 'current' : ''; ?>">Actives en ligne</a> |</li>
 				<li><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&has_seo=0' ) ); ?>" class="<?php echo $is_no_seo ? 'current' : ''; ?>">Sans texte SEO</a></li>
 			</ul>
-			<br class="clear" />
 
 			<form method="get" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
 				<input type="hidden" name="page" value="cad-villes" />
@@ -99,7 +102,7 @@ final class Admin_Villes_Page {
 						<th style="width:110px;">CP principal</th>
 						<th style="width:140px;">Crèches (En ligne / Total)</th>
 						<th style="width:110px;">Texte SEO</th>
-						<th style="width:170px;">Actions</th>
+						<th style="width:185px;">Actions</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -137,7 +140,7 @@ final class Admin_Villes_Page {
 									<?php endif; ?>
 								</td>
 								<td>
-									<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+									<div class="cad-admin-actions">
 										<a class="button button-small" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&action=edit&id=' . (int) $v->id ) ); ?>">Éditer SEO</a>
 										<?php if ( $public_url !== '' ) : ?>
 											<a class="button button-small" href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir ↗</a>

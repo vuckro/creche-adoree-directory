@@ -39,41 +39,40 @@ $zone_label = $is_paris && empty( $standard )
 <section class="cad-hero">
 	<div class="cad-wrap">
 		<?php include CAD_PLUGIN_DIR . 'templates/partials/breadcrumb.php'; ?>
-		<div class="cad-hero__grid">
-			<div>
-				<h1 class="cad-h1"><?php echo esc_html( 'Crèches ' . $in_dept ); ?></h1>
-				<div class="cad-h1-rule"></div>
-				<p class="cad-lead">
-					<?php
-					echo esc_html(
-						sprintf(
-							'Retrouvez les %s disposant de crèches collectives et micro-crèches référencées %s (%s).',
-							$zone_label,
-							$in_dept,
-							$dept['code']
-						)
-					);
-					?>
-				</p>
-			</div>
+		<h1 class="cad-h1"><?php echo esc_html( 'Crèches ' . $in_dept ); ?></h1>
+		<div class="cad-h1-rule"></div>
+		<p class="cad-lead">
+			<?php
+			echo esc_html(
+				sprintf(
+					'Retrouvez les %s disposant de crèches collectives et micro-crèches référencées %s (%s).',
+					$zone_label,
+					$in_dept,
+					$dept['code']
+				)
+			);
+			?>
+		</p>
 
-			<aside class="cad-hero-card">
-				<h2 class="cad-hero-card__title"><?php echo esc_html( $dept['nom'] . ' (' . $dept['code'] . ')' ); ?></h2>
-				<dl class="cad-hero-stats">
-					<div class="cad-hero-stat">
-						<dt>Établissements en ligne</dt>
-						<dd><?php echo esc_html( (string) $total_creches ); ?></dd>
-					</div>
-					<div class="cad-hero-stat">
-						<dt><?php echo $is_paris && empty( $standard ) ? 'Arrondissements couverts' : 'Villes couvertes'; ?></dt>
-						<dd><?php echo esc_html( (string) $total_villes ); ?></dd>
-					</div>
-				</dl>
-				<div class="cad-hero-card__actions">
-					<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
-					<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/creche/' ) ); ?>">Voir sur la carte</a>
+		<div class="cad-hero-meta">
+			<dl class="cad-hero-facts">
+				<div class="cad-hero-fact">
+					<dt>Département</dt>
+					<dd><?php echo esc_html( $dept['nom'] . ' (' . $dept['code'] . ')' ); ?></dd>
 				</div>
-			</aside>
+				<div class="cad-hero-fact">
+					<dt>Établissements en ligne</dt>
+					<dd><?php echo esc_html( (string) $total_creches ); ?></dd>
+				</div>
+				<div class="cad-hero-fact">
+					<dt><?php echo $is_paris && empty( $standard ) ? 'Arrondissements couverts' : 'Villes couvertes'; ?></dt>
+					<dd><?php echo esc_html( (string) $total_villes ); ?></dd>
+				</div>
+			</dl>
+			<div class="cad-hero-actions">
+				<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
+				<a class="cad-btn-ghost" href="<?php echo esc_url( home_url( '/creche/' ) ); ?>">Voir sur la carte</a>
+			</div>
 		</div>
 	</div>
 	<?php include CAD_PLUGIN_DIR . 'templates/partials/hero-wave.php'; ?>

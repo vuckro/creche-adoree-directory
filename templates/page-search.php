@@ -40,10 +40,15 @@ if ( count( $depts ) > 10 && empty( $q['lat'] ) ) {
 				<p class="cad-lead">Recherchez une crèche collective ou une micro-crèche par adresse, code postal ou ville, puis affinez par rayon géographique (5 à 30 km).</p>
 			</div>
 			<?php if ( $total_online > 0 ) : ?>
-				<div class="cad-pills" style="margin-top:0;">
-					<span class="cad-pill cad-pill--dist"><?php echo esc_html( Departments_Data::pluralize( $total_online, 'établissement en ligne', 'établissements en ligne' ) ); ?></span>
-					<span class="cad-pill"><?php echo esc_html( Departments_Data::pluralize( count( $depts ), 'département actif', 'départements actifs' ) ); ?></span>
-				</div>
+				<p class="cad-hero__summary">
+					<?php
+					echo esc_html(
+						Departments_Data::pluralize( $total_online, 'établissement en ligne', 'établissements en ligne' )
+						. ' · '
+						. Departments_Data::pluralize( count( $depts ), 'département actif', 'départements actifs' )
+					);
+					?>
+				</p>
 			<?php endif; ?>
 		</div>
 

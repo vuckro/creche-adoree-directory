@@ -49,64 +49,59 @@ if ( ! empty( $creche->avantages ) ) {
 <section class="cad-hero cad-hero--fiche">
 	<div class="cad-wrap">
 		<?php include CAD_PLUGIN_DIR . 'templates/partials/breadcrumb.php'; ?>
-		<div class="cad-hero__grid">
-			<div>
-				<h1 class="cad-h1"><?php echo esc_html( $h1_text ); ?></h1>
-				<div class="cad-h1-rule"></div>
+		<h1 class="cad-h1"><?php echo esc_html( $h1_text ); ?></h1>
+		<div class="cad-h1-rule"></div>
 
-				<p class="cad-lead">
-					<?php echo esc_html( trim( $creche->adresse . ' — ' . $creche->code_postal . ' ' . $creche->ville_nom ) ); ?>
-				</p>
+		<p class="cad-lead">
+			<?php echo esc_html( trim( $creche->adresse . ' — ' . $creche->code_postal . ' ' . $creche->ville_nom ) ); ?>
+		</p>
 
-				<div class="cad-pills">
-					<span class="cad-pill"><?php echo esc_html( $type_label ); ?></span>
-					<?php if ( ! empty( $creche->statut_juridique ) ) : ?>
-						<span class="cad-pill"><?php echo esc_html( (string) $creche->statut_juridique ); ?></span>
-					<?php endif; ?>
-					<?php if ( ! empty( $creche->is_partenaire ) ) : ?>
-						<span class="cad-pill cad-pill--partner">Crèche partenaire Crèche Adorée</span>
-					<?php else : ?>
-						<span class="cad-pill cad-pill--nonpartner">Établissement non partenaire</span>
-					<?php endif; ?>
-				</div>
-			</div>
+		<div class="cad-pills">
+			<span class="cad-pill"><?php echo esc_html( $type_label ); ?></span>
+			<?php if ( ! empty( $creche->statut_juridique ) ) : ?>
+				<span class="cad-pill"><?php echo esc_html( (string) $creche->statut_juridique ); ?></span>
+			<?php endif; ?>
+			<?php if ( ! empty( $creche->is_partenaire ) ) : ?>
+				<span class="cad-pill cad-pill--partner">Crèche partenaire Crèche Adorée</span>
+			<?php else : ?>
+				<span class="cad-pill cad-pill--nonpartner">Établissement non partenaire</span>
+			<?php endif; ?>
+		</div>
 
-			<aside class="cad-hero-card">
-				<h2 class="cad-hero-card__title">Infos clés &amp; inscription</h2>
-				<dl class="cad-hero-stats">
-					<?php if ( $creche->capacite !== null ) : ?>
-						<div class="cad-hero-stat">
-							<dt>Capacité</dt>
-							<dd><?php echo esc_html( sprintf( '%d berceaux', (int) $creche->capacite ) ); ?></dd>
-						</div>
-					<?php endif; ?>
-					<?php if ( ! empty( $creche->horaires ) ) : ?>
-						<div class="cad-hero-stat">
-							<dt>Horaires</dt>
-							<dd><?php echo esc_html( (string) $creche->horaires ); ?></dd>
-						</div>
-					<?php elseif ( ! empty( $creche->gestionnaire ) ) : ?>
-						<div class="cad-hero-stat">
-							<dt>Gestionnaire</dt>
-							<dd><?php echo esc_html( (string) $creche->gestionnaire ); ?></dd>
-						</div>
-					<?php endif; ?>
-					<div class="cad-hero-stat">
-						<dt>Tarification</dt>
-						<dd><?php echo $creche->type_etablissement === 'creche_collective' ? 'Barème CAF (PSU)' : 'Sur devis (CMG)'; ?></dd>
+		<div class="cad-hero-meta">
+			<dl class="cad-hero-facts">
+				<?php if ( $creche->capacite !== null ) : ?>
+					<div class="cad-hero-fact">
+						<dt>Capacité</dt>
+						<dd><?php echo esc_html( sprintf( '%d berceaux', (int) $creche->capacite ) ); ?></dd>
 					</div>
-				</dl>
-				<div class="cad-hero-card__actions">
-					<?php if ( ! empty( $creche->is_partenaire ) ) : ?>
-						<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Demander une place</a>
-					<?php else : ?>
-						<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Trouver une partenaire</a>
-					<?php endif; ?>
-					<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $ville->slug . '/' ) ); ?>">
-						<?php echo esc_html( 'Crèches à ' . $ville->nom ); ?>
-					</a>
+				<?php endif; ?>
+				<?php if ( ! empty( $creche->horaires ) ) : ?>
+					<div class="cad-hero-fact">
+						<dt>Horaires</dt>
+						<dd><?php echo esc_html( (string) $creche->horaires ); ?></dd>
+					</div>
+				<?php elseif ( ! empty( $creche->gestionnaire ) ) : ?>
+					<div class="cad-hero-fact">
+						<dt>Gestionnaire</dt>
+						<dd><?php echo esc_html( (string) $creche->gestionnaire ); ?></dd>
+					</div>
+				<?php endif; ?>
+				<div class="cad-hero-fact">
+					<dt>Tarification</dt>
+					<dd><?php echo $creche->type_etablissement === 'creche_collective' ? 'Barème CAF (PSU)' : 'Sur devis (CMG)'; ?></dd>
 				</div>
-			</aside>
+			</dl>
+			<div class="cad-hero-actions">
+				<?php if ( ! empty( $creche->is_partenaire ) ) : ?>
+					<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Faire une demande d'inscription</a>
+				<?php else : ?>
+					<a class="cad-btn-primary" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Trouver une partenaire</a>
+				<?php endif; ?>
+				<a class="cad-btn-ghost" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $ville->slug . '/' ) ); ?>">
+					<?php echo esc_html( 'Crèches à ' . $ville->nom ); ?>
+				</a>
+			</div>
 		</div>
 	</div>
 	<?php include CAD_PLUGIN_DIR . 'templates/partials/hero-wave.php'; ?>

@@ -394,6 +394,11 @@
         if (remaining > 0) {
           var nextBatch = Math.min(pageSize, remaining);
           btn.textContent = 'Afficher ' + nextBatch + ' de plus';
+          btn.dataset.mode = 'more';
+          btn.hidden = false;
+        } else if (total > pageSize) {
+          btn.textContent = 'Réduire la liste';
+          btn.dataset.mode = 'less';
           btn.hidden = false;
         } else {
           btn.hidden = true;
@@ -401,7 +406,11 @@
       }
 
       btn.addEventListener('click', function () {
-        shownLimit += pageSize;
+        if (btn.dataset.mode === 'less') {
+          shownLimit = pageSize;
+        } else {
+          shownLimit += pageSize;
+        }
         render();
       });
 
