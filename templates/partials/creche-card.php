@@ -25,15 +25,18 @@ $type_label = ! empty( $cad_item->type_libelle )
 ?>
 <article class="cad-card" data-type="<?php echo esc_attr( (string) $cad_item->type_etablissement ); ?>" data-partenaire="<?php echo ! empty( $cad_item->is_partenaire ) ? '1' : '0'; ?>">
 	<div>
-		<div class="cad-pills cad-card__pills">
-			<span class="cad-pill"><?php echo esc_html( $type_label ); ?></span>
-			<?php if ( ! empty( $cad_item->is_partenaire ) ) : ?>
-				<span class="cad-pill cad-pill--partner">Partenaire</span>
-			<?php else : ?>
-				<span class="cad-pill cad-pill--nonpartner">Non partenaire</span>
-			<?php endif; ?>
+		<div class="cad-card__top">
+			<span class="cad-card__meta-line">
+				<span><?php echo esc_html( $type_label ); ?></span>
+				<span class="cad-card__sep" aria-hidden="true">·</span>
+				<?php if ( ! empty( $cad_item->is_partenaire ) ) : ?>
+					<span class="cad-card__status--partner">Partenaire</span>
+				<?php else : ?>
+					<span class="cad-card__status--nonpartner">Non partenaire</span>
+				<?php endif; ?>
+			</span>
 			<?php if ( isset( $cad_item->distance_km ) ) : ?>
-				<span class="cad-pill cad-pill--dist"><?php echo esc_html( number_format( (float) $cad_item->distance_km, 1, ',', ' ' ) ); ?> km</span>
+				<span class="cad-card__dist"><?php echo esc_html( number_format( (float) $cad_item->distance_km, 1, ',', ' ' ) ); ?> km</span>
 			<?php endif; ?>
 		</div>
 
