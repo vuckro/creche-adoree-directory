@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrecheAdoree\Directory\Admin;
 
+use CrecheAdoree\Directory\Geo\Geocoder;
 use CrecheAdoree\Directory\Import\Creche_Importer;
 use CrecheAdoree\Directory\Import\Exporter;
 use CrecheAdoree\Directory\Import\Ville_Importer;
@@ -19,6 +20,8 @@ final class Admin_Import_Page {
 		add_action( 'admin_post_cad_export_creches', array( $this, 'handle_export_creches' ) );
 		add_action( 'admin_post_cad_export_villes', array( $this, 'handle_export_villes' ) );
 		add_action( 'admin_post_cad_download_report', array( $this, 'handle_download_report' ) );
+		add_action( 'admin_post_cad_export_geocode_failures', array( $this, 'handle_export_geocode_failures' ) );
+		add_action( 'admin_post_cad_run_geocode', array( $this, 'handle_run_geocode' ) );
 	}
 
 	public function render(): void {
@@ -88,6 +91,10 @@ final class Admin_Import_Page {
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-import&tab=villes' ) ); ?>" class="nav-tab <?php echo $tab === 'villes' ? 'nav-tab-active' : ''; ?>">3. Import Textes Villes</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-import&tab=export' ) ); ?>" class="nav-tab <?php echo $tab === 'export' ? 'nav-tab-active' : ''; ?>">4. Export</a>
 			</h2>
+
+			<?php if ( ! empty( $_GET['msg'] ) ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( (string) wp_unslash( $_GET['msg'] ) ); ?></p></div>
+			<?php endif; ?>
 
 			<?php if ( $error !== '' ) : ?>
 				<div class="notice notice-error"><p><?php echo esc_html( $error ); ?></p></div>
@@ -186,6 +193,13 @@ final class Admin_Import_Page {
 							&nbsp;
 							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_export_villes' ), 'cad_export_villes' ) ); ?>">Exporter les villes (CSV)</a>
 						</p>
+						<hr />
+						<h3>Géocodage BAN / Géoplateforme IGN</h3>
+						<p>
+							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_run_geocode' ), 'cad_run_geocode' ) ); ?>">Lancer le géocodage des adresses en attente</a>
+							&nbsp;
+							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_export_geocode_failures' ), 'cad_export_geocode_failures' ) ); ?>">Télécharger le rapport des échecs de géocodage (CSV)</a>
+						</p>
 					</div>
 				<?php endif; ?>
 			</div>
@@ -260,6 +274,25 @@ final class Admin_Import_Page {
 		header( 'Content-Type: text/csv; charset=UTF-8' );
 		header( 'Content-Disposition: attachment; filename="' . $file . '"' );
 		readfile( $path );
+		exit;
+	}
+
+	public function handle_export_geocode_failures(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Accès non autorisé.', 'creche-adoree-directory' ) );
+		}
+		check_admin_referer( 'cad_export_geocode_failures' );
+		Geocoder::instance()->stream_failed_csv();
+	}
+
+	public function handle_run_geocode(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Accès non autorisé.', 'creche-adoree-directory' ) );
+		}
+		check_admin_referer( 'cad_run_geocode' );
+		$res = Geocoder::instance()->process_batch( 25 );
+		$msg = sprintf( 'Géocodage exécuté : %d traitée(s), %d OK, %d échec(s), %d restante(s).', $res['processed'], $res['ok'], $res['failed'], $res['remaining'] );
+		wp_safe_redirect( admin_url( 'admin.php?page=cad-import&tab=export&msg=' . rawurlencode( $msg ) ) );
 		exit;
 	}
 }

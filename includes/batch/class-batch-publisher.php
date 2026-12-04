@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrecheAdoree\Directory\Batch;
 
+use CrecheAdoree\Directory\Data\V1_Redirects_Data;
 use CrecheAdoree\Directory\Db\Schema;
 use CrecheAdoree\Directory\Db\Ville_Repository;
 
@@ -120,6 +121,7 @@ final class Batch_Publisher {
 		}
 
 		( new Ville_Repository() )->refresh_centroids();
+		V1_Redirects_Data::sync_active_redirects();
 		wp_cache_flush();
 
 		return array(

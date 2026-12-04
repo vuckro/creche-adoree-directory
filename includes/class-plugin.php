@@ -9,8 +9,11 @@ use CrecheAdoree\Directory\Batch\Batch_Publisher;
 use CrecheAdoree\Directory\Cli\Cli_Commands;
 use CrecheAdoree\Directory\Db\Schema;
 use CrecheAdoree\Directory\Frontend\Template_Loader;
+use CrecheAdoree\Directory\Geo\Geocoder;
 use CrecheAdoree\Directory\Rest\Directory_Rest;
 use CrecheAdoree\Directory\Routing\Router;
+use CrecheAdoree\Directory\Seo\Schema_Markup;
+use CrecheAdoree\Directory\Seo\Sitemap_Generator;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -40,6 +43,7 @@ final class Plugin {
 		update_option( 'cad_db_version', CAD_DB_VERSION, false );
 		Settings::ensure_defaults();
 		Router::register_rewrite_rules();
+		Sitemap_Generator::register_rewrite_rules();
 		flush_rewrite_rules();
 	}
 
@@ -66,9 +70,12 @@ final class Plugin {
 
 		Settings::instance()->init();
 		Batch_Publisher::instance()->init();
+		Geocoder::instance()->init();
 		Directory_Rest::instance()->init();
 		Router::instance()->init();
 		Template_Loader::instance()->init();
+		Schema_Markup::instance()->init();
+		Sitemap_Generator::instance()->init();
 
 		if ( is_admin() ) {
 			Admin_Menu::instance()->init();

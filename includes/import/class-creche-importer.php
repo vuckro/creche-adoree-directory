@@ -9,6 +9,7 @@ use CrecheAdoree\Directory\Data\Slugger;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Redirect_Repository;
 use CrecheAdoree\Directory\Db\Ville_Repository;
+use CrecheAdoree\Directory\Geo\Geocoder;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -135,6 +136,9 @@ final class Creche_Importer {
 		}
 
 		$report_filename = $errors && ! $dry_run ? $this->write_error_report( $errors, 'create' ) : '';
+		if ( ! $dry_run && $geocode_pending > 0 ) {
+			Geocoder::instance()->enqueue_pending();
+		}
 
 		return array(
 			'total_rows'      => count( $parsed['rows'] ),
@@ -288,6 +292,9 @@ final class Creche_Importer {
 		}
 
 		$report_filename = $errors && ! $dry_run ? $this->write_error_report( $errors, 'update' ) : '';
+		if ( ! $dry_run && $address_changes > 0 ) {
+			Geocoder::instance()->enqueue_pending();
+		}
 
 		return array(
 			'total_rows'         => count( $parsed['rows'] ),

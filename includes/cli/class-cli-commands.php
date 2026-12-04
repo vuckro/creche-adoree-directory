@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace CrecheAdoree\Directory\Cli;
 
 use CrecheAdoree\Directory\Batch\Batch_Publisher;
+use CrecheAdoree\Directory\Data\V1_Redirects_Data;
 use CrecheAdoree\Directory\Db\Creche_Repository;
+use CrecheAdoree\Directory\Geo\Geocoder;
 use CrecheAdoree\Directory\Import\Creche_Importer;
 use CrecheAdoree\Directory\Import\Ville_Importer;
 use CrecheAdoree\Directory\Routing\Router;
+use CrecheAdoree\Directory\Seo\Sitemap_Generator;
 use WP_CLI;
 
 defined( 'ABSPATH' ) || exit;
@@ -177,10 +180,57 @@ final class Cli_Commands {
 	}
 
 	/**
+	 * Lance le géocodage BAN/IGN sur les fiches en attente (ou en échec).
+	 *
+	 * @subcommand geocode
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--limit=<limit>]
+	 * : Nombre maximum de fiches à traiter (défaut: 50).
+	 *
+	 * [--retry-failed]
+	 * : Retenter aussi les fiches précédemment en échec.
+	 */
+	public function geocode( array $args, array $assoc_args ): void {
+		$limit        = max( 1, (int) ( $assoc_args['limit'] ?? 50 ) );
+		$retry_failed = isset( $assoc_args['retry-failed'] );
+
+		$res = Geocoder::instance()->process_batch( $limit, $retry_failed );
+		WP_CLI::success(
+			sprintf(
+				'Géocodage | traitées=%d | ok=%d | échecs=%d | verrouillées=%d | restantes=%d',
+				$res['processed'],
+				$res['ok'],
+				$res['failed'],
+				$res['skipped_locked'],
+				$res['remaining']
+			)
+		);
+	}
+
+	/**
+	 * Synchronise les redirections 301 des 34 pages V1 dont la cible V2 est active.
+	 *
+	 * @subcommand sync-v1-redirects
+	 */
+	public function sync_v1_redirects(): void {
+		$res = V1_Redirects_Data::sync_active_redirects();
+		WP_CLI::success(
+			sprintf(
+				'Redirections V1 | activées=%d | ignorées (cible inactive)=%d',
+				$res['activated'],
+				$res['skipped_inactive']
+			)
+		);
+	}
+
+	/**
 	 * Réenregistre et vide les règles de réécriture WordPress.
 	 */
 	public function flush(): void {
 		Router::register_rewrite_rules();
+		Sitemap_Generator::register_rewrite_rules();
 		flush_rewrite_rules();
 		WP_CLI::success( 'Rewrite rules flushed.' );
 	}

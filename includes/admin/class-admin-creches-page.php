@@ -9,6 +9,7 @@ use CrecheAdoree\Directory\Data\Slugger;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Redirect_Repository;
 use CrecheAdoree\Directory\Db\Ville_Repository;
+use CrecheAdoree\Directory\Geo\Geocoder;
 use CrecheAdoree\Directory\Import\Validator;
 
 defined( 'ABSPATH' ) || exit;
@@ -348,6 +349,11 @@ final class Admin_Creches_Page {
 		);
 
 		$updated = $this->creches->find_by_id( $id );
+		if ( $geo_status === 'pending' && ! $locked ) {
+			Geocoder::instance()->geocode_creche( $id );
+			$updated = $this->creches->find_by_id( $id );
+		}
+
 		if ( $updated && $updated->statut === 'en_ligne' && $old_path !== '' && $new_ville ) {
 			$new_path = $this->creches->build_public_path( $updated, $new_ville );
 			if ( $new_path !== '' && $new_path !== $old_path ) {
