@@ -9,7 +9,7 @@ use CrecheAdoree\Directory\Db\Moderation_Repository;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Enregistrement du menu back-office « Annuaire Crèches ».
+ * Enregistrement du menu back-office « Annuaire ».
  */
 final class Admin_Menu {
 
@@ -48,8 +48,8 @@ final class Admin_Menu {
 
 	public function register_menus(): void {
 		add_menu_page(
-			__( 'Annuaire Crèches', 'creche-adoree-directory' ),
-			__( 'Annuaire Crèches', 'creche-adoree-directory' ),
+			__( 'Annuaire', 'creche-adoree-directory' ),
+			__( 'Annuaire', 'creche-adoree-directory' ),
 			'manage_options',
 			'cad-creches',
 			array( $this->creches_page, 'render' ),
