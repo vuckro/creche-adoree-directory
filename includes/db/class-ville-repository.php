@@ -358,4 +358,121 @@ final class Ville_Repository {
 		}
 		return (int) $wpdb->get_var( $sql );
 	}
+
+	/**
+	 * Calcule les centroïdes (latitude/longitude) manquants des villes à partir des crèches géocodées.
+	 */
+	public function refresh_centroids(): void {
+		global $wpdb;
+		$villes_table  = Schema::villes_table();
+		$creches_table = Schema::creches_table();
+		$now           = current_time( 'mysql' );
+
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$villes_table} v
+				 INNER JOIN (
+				   SELECT ville_id, AVG(latitude) AS avg_lat, AVG(longitude) AS avg_lng
+				   FROM {$creches_table}
+				   WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+				   GROUP BY ville_id
+				 ) agg ON agg.ville_id = v.id
+				 SET v.latitude = agg.avg_lat, v.longitude = agg.avg_lng, v.updated_at = %s
+				 WHERE v.latitude IS NULL OR v.longitude IS NULL",
+				$now
+			)
+		);
+	}
+
+	/**
+	 * Retourne les villes actives les plus proches (≥ 1 crèche en ligne, hors ville courante et villes mères PLM).
+	 *
+	 * @return array<int, object>
+	 */
+	public function get_nearby_active_villes( object $ville, int $limit = 6 ): array {
+		global $wpdb;
+		if ( $ville->latitude === null || $ville->longitude === null ) {
+			return array();
+		}
+
+		$villes_table  = Schema::villes_table();
+		$creches_table = Schema::creches_table();
+		$lat           = (float) $ville->latitude;
+		$lng           = (float) $ville->longitude;
+
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT v.*, COUNT(c.id) AS creche_count,
+				 (6371 * ACOS(
+				   LEAST(1.0, GREATEST(-1.0,
+				     COS(RADIANS(%f)) * COS(RADIANS(v.latitude)) * COS(RADIANS(v.longitude) - RADIANS(%f)) +
+				     SIN(RADIANS(%f)) * SIN(RADIANS(v.latitude))
+				   ))
+				 )) AS distance_km
+				 FROM {$villes_table} v
+				 INNER JOIN {$creches_table} c ON c.ville_id = v.id AND c.statut = 'en_ligne'
+				 WHERE v.id != %d
+				   AND v.is_plm_parent = 0
+				   AND v.latitude IS NOT NULL AND v.longitude IS NOT NULL
+				 GROUP BY v.id
+				 HAVING distance_km <= 40
+				 ORDER BY distance_km ASC
+				 LIMIT %d",
+				$lat,
+				$lng,
+				$lat,
+				(int) $ville->id,
+				max( 1, $limit )
+			)
+		);
+	}
+
+	/**
+	 * Retourne les villes d'un département structurées (sépare la ville mère PLM + ses arrondissements des autres communes).
+	 *
+	 * @return array{plm_parent: ?object, arrondissements: array<int, object>, standard: array<int, object>}
+	 */
+	public function get_active_villes_by_dept_grouped( string $dept_code ): array {
+		global $wpdb;
+		$villes_table  = Schema::villes_table();
+		$active        = $this->get_active_villes_by_dept( $dept_code );
+		$plm_parent    = null;
+		$arronds       = array();
+		$standard      = array();
+
+		$parent_ids = array();
+		foreach ( $active as $v ) {
+			if ( ! empty( $v->ville_mere_id ) ) {
+				$parent_ids[ (int) $v->ville_mere_id ] = true;
+			}
+		}
+
+		if ( $parent_ids ) {
+			$first_parent_id = (int) array_key_first( $parent_ids );
+			$plm_parent      = $wpdb->get_row(
+				$wpdb->prepare( "SELECT * FROM {$villes_table} WHERE id = %d LIMIT 1", $first_parent_id )
+			) ?: null;
+		}
+
+		foreach ( $active as $v ) {
+			if ( ! empty( $v->ville_mere_id ) ) {
+				$arronds[] = $v;
+			} else {
+				$standard[] = $v;
+			}
+		}
+
+		if ( $arronds ) {
+			usort(
+				$arronds,
+				static fn( object $a, object $b ): int => strcmp( (string) $a->code_postal_principal, (string) $b->code_postal_principal )
+			);
+		}
+
+		return array(
+			'plm_parent'      => $plm_parent,
+			'arrondissements' => $arronds,
+			'standard'        => $standard,
+		);
+	}
 }

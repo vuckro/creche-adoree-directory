@@ -239,6 +239,80 @@ final class Creche_Repository {
 	}
 
 	/**
+	 * Crèches limitrophes publiées situées hors d'une ville donnée (anti Thin Content sur communes à 1 crèche).
+	 *
+	 * @return array<int, object>
+	 */
+	public function get_nearby_outside_ville( object $ville, float $radius_km = 15.0, int $limit = 6 ): array {
+		if ( $ville->latitude === null || $ville->longitude === null ) {
+			return array();
+		}
+
+		$results = $this->search_radius(
+			(float) $ville->latitude,
+			(float) $ville->longitude,
+			$radius_km,
+			null,
+			$limit + 12
+		);
+
+		return array_values(
+			array_slice(
+				array_filter(
+					$results,
+					static fn( object $item ): bool => (int) $item->ville_id !== (int) $ville->id
+				),
+				0,
+				$limit
+			)
+		);
+	}
+
+	/**
+	 * Recherche textuelle fallback sur les fiches en ligne (CP, ville, nom, adresse).
+	 *
+	 * @return array<int, object>
+	 */
+	public function search_text( string $query, ?string $type = null, int $limit = 80 ): array {
+		global $wpdb;
+		$creches_table = Schema::creches_table();
+		$villes_table  = Schema::villes_table();
+
+		$clean = trim( $query );
+		$where = array( "c.statut = 'en_ligne'" );
+		$params = array();
+
+		if ( $clean !== '' ) {
+			$like     = '%' . $wpdb->esc_like( $clean ) . '%';
+			$where[]  = '(c.code_postal LIKE %s OR c.ville_nom LIKE %s OR v.nom LIKE %s OR c.nom LIKE %s OR c.adresse LIKE %s)';
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+			$params[] = $like;
+		}
+
+		if ( $type !== null && $type !== '' ) {
+			$where[]  = 'c.type_etablissement = %s';
+			$params[] = $type;
+		}
+
+		$params[] = max( 1, $limit );
+
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.*, v.slug AS ville_slug, v.nom AS ville_canonique
+				 FROM {$creches_table} c
+				 INNER JOIN {$villes_table} v ON v.id = c.ville_id
+				 WHERE " . implode( ' AND ', $where ) . '
+				 ORDER BY c.ville_nom ASC, c.nom ASC
+				 LIMIT %d',
+				...$params
+			)
+		);
+	}
+
+	/**
 	 * Liste paginée filtrable pour le back-office.
 	 *
 	 * @return array<int, object>

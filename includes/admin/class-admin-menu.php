@@ -16,11 +16,13 @@ final class Admin_Menu {
 	private Admin_Creches_Page $creches_page;
 	private Admin_Villes_Page $villes_page;
 	private Admin_Import_Page $import_page;
+	private Admin_Batch_Page $batch_page;
 
 	private function __construct() {
 		$this->creches_page = new Admin_Creches_Page();
 		$this->villes_page  = new Admin_Villes_Page();
 		$this->import_page  = new Admin_Import_Page();
+		$this->batch_page   = new Admin_Batch_Page();
 	}
 
 	public static function instance(): self {
@@ -35,6 +37,7 @@ final class Admin_Menu {
 		$this->creches_page->init_actions();
 		$this->villes_page->init_actions();
 		$this->import_page->init_actions();
+		$this->batch_page->init_actions();
 	}
 
 	public function register_menus(): void {
@@ -73,6 +76,15 @@ final class Admin_Menu {
 			'manage_options',
 			'cad-import',
 			array( $this->import_page, 'render' )
+		);
+
+		add_submenu_page(
+			'cad-creches',
+			__( 'Publication par lots', 'creche-adoree-directory' ),
+			__( 'Publication par lots', 'creche-adoree-directory' ),
+			'manage_options',
+			'cad-batch',
+			array( $this->batch_page, 'render' )
 		);
 
 		add_submenu_page(

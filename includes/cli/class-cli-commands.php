@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CrecheAdoree\Directory\Cli;
 
+use CrecheAdoree\Directory\Batch\Batch_Publisher;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Import\Creche_Importer;
 use CrecheAdoree\Directory\Import\Ville_Importer;
@@ -139,6 +140,40 @@ final class Cli_Commands {
 		foreach ( array_slice( $res['errors'], 0, 20 ) as $err ) {
 			WP_CLI::line( sprintf( '  ERR L%d [%s]: %s', $err['row_num'], $err['label'], $err['reason'] ) );
 		}
+	}
+
+	/**
+	 * Publie ou dépublie un lot filtré de crèches.
+	 *
+	 * @subcommand publish-batch
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--dept=<dept>]
+	 * : Code département (ex: 75, 92).
+	 *
+	 * [--type=<type>]
+	 * : Type (creche_collective ou micro_creche).
+	 *
+	 * [--limit=<limit>]
+	 * : Nombre maximum de fiches.
+	 *
+	 * [--status=<status>]
+	 * : Statut cible : en_ligne ou hors_ligne (défaut: en_ligne).
+	 */
+	public function publish_batch( array $args, array $assoc_args ): void {
+		$target  = (string) ( $assoc_args['status'] ?? 'en_ligne' );
+		$current = $target === 'en_ligne' ? 'hors_ligne' : 'en_ligne';
+
+		$filters = array(
+			'current_status'     => $current,
+			'departement_code'   => (string) ( $assoc_args['dept'] ?? '' ),
+			'type_etablissement' => (string) ( $assoc_args['type'] ?? '' ),
+			'limit'              => isset( $assoc_args['limit'] ) ? (int) $assoc_args['limit'] : 0,
+		);
+
+		$res = Batch_Publisher::instance()->publish_now( $filters, $target );
+		WP_CLI::success( sprintf( 'Lot traité : %d fiche(s) passée(s) en statut %s.', $res['affected'], $res['target_status'] ) );
 	}
 
 	/**
