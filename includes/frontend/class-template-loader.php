@@ -422,6 +422,9 @@ final class Template_Loader {
 		if ( $this->context === null || is_404() ) {
 			return;
 		}
+		if ( isset( $GLOBALS['wp_query'] ) && $GLOBALS['wp_query'] instanceof \WP_Query ) {
+			$GLOBALS['wp_query']->max_num_pages = 1;
+		}
 		if ( ! empty( $this->context['description'] ) ) {
 			printf( '<meta name="description" content="%s" />' . "\n", esc_attr( (string) $this->context['description'] ) );
 		}
