@@ -41,10 +41,15 @@ $cad_templates  = get_posts(
 );
 
 if ( ! empty( $cad_templates ) ) {
-	$placeholder  = '<!--CAD_MAIN_CONTENT_PLACEHOLDER-->';
+	$placeholder  = '__CAD_MAIN_CONTENT_PLACEHOLDER__';
 	$raw_template = (string) $cad_templates[0]->post_content;
-	$patched      = (string) preg_replace( '/<!--\s*wp:post-content\b[^>]*\/-->/', $placeholder, $raw_template, 1 );
-	$rendered     = do_blocks( $patched );
+	$patched      = (string) preg_replace(
+		'/<!--\s*wp:post-content\b[^>]*\/-->/',
+		'<!-- wp:html -->' . $placeholder . '<!-- /wp:html -->',
+		$raw_template,
+		1
+	);
+	$rendered       = do_blocks( $patched );
 	$cad_shell_html = str_replace( $placeholder, $cad_main_html, $rendered );
 }
 ?>
