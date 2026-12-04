@@ -6,7 +6,7 @@ namespace CrecheAdoree\Directory\Moderation;
 
 use CrecheAdoree\Directory\Data\Departments_Data;
 use CrecheAdoree\Directory\Data\Slugger;
-use CrecheAdoree\Directory\Data\V1_Redirects_Data;
+use CrecheAdoree\Directory\Directory_Cache;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Moderation_Repository;
 use CrecheAdoree\Directory\Db\Redirect_Repository;
@@ -265,7 +265,7 @@ final class Moderation_Service {
 		$note = sanitize_textarea_field( (string) ( $options['review_note'] ?? '' ) );
 
 		if ( $req->request_type === 'add' ) {
-			$code_c = Slugger::normalize_code_c( (string) ( $options['code_c'] ?? $this->generate_next_code_c() ) );
+			$code_c = Slugger::normalize_code_c( (string) ( ( $options['code_c'] ?? '' ) ?: $this->generate_next_code_c() ) );
 			if ( $code_c === '' || $this->creches->find_by_code_c( $code_c ) !== null ) {
 				return array( 'ok' => false, 'message' => sprintf( 'Code C invalide ou déjà utilisé (%s).', $code_c ) );
 			}
@@ -311,9 +311,10 @@ final class Moderation_Service {
 			);
 
 			Geocoder::instance()->geocode_creche( $new_id );
-			$this->villes->refresh_centroids();
-			V1_Redirects_Data::sync_active_redirects();
-			wp_cache_flush();
+			if ( $statut === 'en_ligne' ) {
+				$this->redirects->clear_for_creche_ids( array( $new_id ) );
+			}
+			Directory_Cache::invalidate();
 			$this->moderation->mark_reviewed( $id, 'approved', $admin_id, $note );
 
 			return array( 'ok' => true, 'message' => sprintf( 'Nouvelle fiche %s créée et publiée (%s).', $code_c, $statut ) );
@@ -328,35 +329,51 @@ final class Moderation_Service {
 			$old_ville = $this->villes->find_by_id( (int) $existing->ville_id );
 			$old_path  = $old_ville ? $this->creches->build_public_path( $existing, $old_ville ) : '';
 
-			$cp        = Slugger::normalize_cp( (string) ( $payload['code_postal'] ?? $existing->code_postal ) );
-			$ville_nom = (string) ( $payload['ville_nom'] ?? $existing->ville_nom );
-			$adresse   = (string) ( $payload['adresse'] ?? $existing->adresse );
+			// Le formulaire visiteur est prérempli : on n'applique que les champs réellement modifiés
+			// et non vides (règle anti-effacement identique à l'import en mode Modification).
+			$editable    = array( 'nom', 'adresse', 'code_postal', 'ville_nom', 'gestionnaire', 'type_libelle', 'statut_juridique', 'capacite', 'horaires', 'surface', 'date_ouverture', 'avantages', 'description' );
+			$update_data = array();
+			foreach ( $editable as $key ) {
+				if ( ! array_key_exists( $key, $payload ) ) {
+					continue;
+				}
+				$value = $payload[ $key ];
+				if ( $value === '' || $value === null ) {
+					continue;
+				}
+				$current = (string) ( $existing->$key ?? '' );
+				if ( $key === 'description' ) {
+					// La description importée contient du HTML : on compare le texte brut pour ne pas l'écraser à l'identique.
+					if ( trim( wp_strip_all_tags( $current ) ) === trim( wp_strip_all_tags( (string) $value ) ) ) {
+						continue;
+					}
+				} elseif ( trim( (string) $value ) === trim( $current ) ) {
+					continue;
+				}
+				$update_data[ $key ] = $key === 'code_postal' ? Slugger::normalize_cp( (string) $value ) : $value;
+			}
 
-			$new_ville = $this->villes->find_or_create_from_cp_and_name( $cp, $ville_nom );
-			$type_lib  = (string) ( $payload['type_libelle'] ?? $existing->type_libelle );
-			$type_norm = Validator::normalize_type( $type_lib ) ?? (string) $existing->type_etablissement;
-			$desc      = (string) ( $payload['description'] ?? $existing->description );
+			if ( ! $update_data ) {
+				$this->moderation->mark_reviewed( $id, 'approved', $admin_id, $note );
+				return array( 'ok' => true, 'message' => sprintf( 'Aucun changement à appliquer sur %s ; demande clôturée.', $existing->code_c ) );
+			}
 
-			$addr_changed = ( $adresse !== (string) $existing->adresse || $cp !== (string) $existing->code_postal || $ville_nom !== (string) $existing->ville_nom );
+			$addr_changed = isset( $update_data['adresse'] ) || isset( $update_data['code_postal'] ) || isset( $update_data['ville_nom'] );
+			$new_ville    = null;
+			if ( isset( $update_data['code_postal'] ) || isset( $update_data['ville_nom'] ) ) {
+				$new_ville = $this->villes->find_or_create_from_cp_and_name(
+					(string) ( $update_data['code_postal'] ?? $existing->code_postal ),
+					(string) ( $update_data['ville_nom'] ?? $existing->ville_nom )
+				);
+				if ( $new_ville ) {
+					$update_data['ville_id']         = (int) $new_ville->id;
+					$update_data['departement_code'] = (string) $new_ville->departement_code;
+				}
+			}
 
-			$update_data = array(
-				'nom'                => (string) ( $payload['nom'] ?? $existing->nom ),
-				'adresse'            => $adresse,
-				'code_postal'        => $cp,
-				'ville_nom'          => $ville_nom,
-				'ville_id'           => $new_ville ? (int) $new_ville->id : (int) $existing->ville_id,
-				'departement_code'   => $new_ville ? (string) $new_ville->departement_code : (string) $existing->departement_code,
-				'gestionnaire'       => (string) ( $payload['gestionnaire'] ?? $existing->gestionnaire ),
-				'type_etablissement' => $type_norm,
-				'type_libelle'       => $type_lib,
-				'statut_juridique'   => (string) ( $payload['statut_juridique'] ?? $existing->statut_juridique ),
-				'capacite'           => array_key_exists( 'capacite', $payload ) ? $payload['capacite'] : $existing->capacite,
-				'horaires'           => (string) ( $payload['horaires'] ?? $existing->horaires ),
-				'surface'            => (string) ( $payload['surface'] ?? $existing->surface ),
-				'date_ouverture'     => (string) ( $payload['date_ouverture'] ?? $existing->date_ouverture ),
-				'avantages'          => (string) ( $payload['avantages'] ?? $existing->avantages ),
-				'description'        => $desc,
-			);
+			if ( isset( $update_data['type_libelle'] ) ) {
+				$update_data['type_etablissement'] = Validator::normalize_type( (string) $update_data['type_libelle'] ) ?? (string) $existing->type_etablissement;
+			}
 
 			if ( $addr_changed && empty( $existing->coordonnees_verrouillees ) ) {
 				$update_data['geocode_status'] = 'pending';
@@ -369,19 +386,19 @@ final class Moderation_Service {
 			}
 
 			$updated = $this->creches->find_by_id( (int) $existing->id );
-			if ( $updated && $updated->statut === 'en_ligne' && $old_path !== '' && $new_ville ) {
-				$new_path = $this->creches->build_public_path( $updated, $new_ville );
+			if ( $updated && $updated->statut === 'en_ligne' && $old_path !== '' ) {
+				$target_ville = $new_ville ?: $old_ville;
+				$new_path     = $target_ville ? $this->creches->build_public_path( $updated, $target_ville ) : '';
 				if ( $new_path !== '' && $new_path !== $old_path ) {
 					$this->redirects->upsert_redirect( $old_path, $new_path, 301, 'creche', (int) $updated->id );
+					$this->redirects->clear_for_live_path( $new_path );
 				}
 			}
 
-			$this->villes->refresh_centroids();
-			V1_Redirects_Data::sync_active_redirects();
-			wp_cache_flush();
+			Directory_Cache::invalidate();
 			$this->moderation->mark_reviewed( $id, 'approved', $admin_id, $note );
 
-			return array( 'ok' => true, 'message' => sprintf( 'Modifications appliquées sur %s.', $existing->code_c ) );
+			return array( 'ok' => true, 'message' => sprintf( 'Modifications appliquées sur %s (%s).', $existing->code_c, implode( ', ', array_keys( $update_data ) ) ) );
 		}
 
 		// Demande de suppression.
@@ -417,7 +434,7 @@ final class Moderation_Service {
 			}
 		}
 
-		wp_cache_flush();
+		Directory_Cache::invalidate();
 		$this->moderation->mark_reviewed( $id, 'approved', $admin_id, $note );
 
 		return array( 'ok' => true, 'message' => sprintf( 'Fiche %s supprimée avec redirection %s.', $existing->code_c, $seo_action === '410' ? '410' : '301' ) );

@@ -17,7 +17,6 @@ final class Exporter {
 	public function stream_creches_csv(): void {
 		global $wpdb;
 		$table = Schema::creches_table();
-		$rows  = $wpdb->get_results( "SELECT * FROM {$table} ORDER BY code_c ASC" );
 
 		$filename = sprintf( 'etablissements_%s.csv', gmdate( 'Y-m-d_H\hi' ) );
 		$this->send_csv_headers( $filename );
@@ -50,43 +49,54 @@ final class Exporter {
 				'Surface crèche',
 				'Description de l\'EAJE',
 				'Les plus de la crèche',
+				'Meta description',
 			),
 			';',
 			'"',
 			'\\'
 		);
 
-		foreach ( $rows as $r ) {
-			$statut_label = $r->statut === 'en_ligne' ? 'en ligne' : 'hors ligne';
-			$type_label   = $r->type_libelle !== '' ? $r->type_libelle : ( $r->type_etablissement === 'micro_creche' ? 'Micro-crèche' : 'Crèche Collective' );
-			fputcsv(
-				$out,
-				array(
-					(string) $r->etat_contractuel,
-					$statut_label,
-					(string) $r->code_c,
-					(string) $r->nom,
-					(string) $r->gestionnaire,
-					(string) $r->franchise,
-					(string) $r->adresse,
-					(string) $r->code_postal,
-					(string) $r->ville_nom,
-					$r->longitude !== null ? (string) $r->longitude : '',
-					$r->latitude !== null ? (string) $r->latitude : '',
-					(string) $type_label,
-					(string) $r->statut_juridique,
-					$r->capacite !== null ? (string) $r->capacite : '',
-					(string) $r->horaires,
-					(string) $r->date_ouverture,
-					(string) $r->surface,
-					(string) ( $r->description ?? '' ),
-					(string) ( $r->avantages ?? '' ),
-				),
-				';',
-				'"',
-				'\\'
+		// Lecture par tranches de 500 (colonnes LONGTEXT) : mémoire constante même à 15 000+ fiches.
+		$last_id = 0;
+		do {
+			$rows = $wpdb->get_results(
+				$wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT 500", $last_id )
 			);
-		}
+			foreach ( $rows as $r ) {
+				$last_id = (int) $r->id;
+				$statut_label = $r->statut === 'en_ligne' ? 'en ligne' : 'hors ligne';
+				$type_label   = $r->type_libelle !== '' ? $r->type_libelle : ( $r->type_etablissement === 'micro_creche' ? 'Micro-crèche' : 'Crèche Collective' );
+				fputcsv(
+					$out,
+					array(
+						(string) $r->etat_contractuel,
+						$statut_label,
+						(string) $r->code_c,
+						(string) $r->nom,
+						(string) $r->gestionnaire,
+						(string) $r->franchise,
+						(string) $r->adresse,
+						(string) $r->code_postal,
+						(string) $r->ville_nom,
+						$r->longitude !== null ? (string) $r->longitude : '',
+						$r->latitude !== null ? (string) $r->latitude : '',
+						(string) $type_label,
+						(string) $r->statut_juridique,
+						$r->capacite !== null ? (string) $r->capacite : '',
+						(string) $r->horaires,
+						(string) $r->date_ouverture,
+						(string) $r->surface,
+						(string) ( $r->description ?? '' ),
+						(string) ( $r->avantages ?? '' ),
+						(string) ( $r->meta_description ?? '' ),
+					),
+					';',
+					'"',
+					'\\'
+				);
+			}
+			fflush( $out );
+		} while ( count( $rows ) === 500 );
 
 		fclose( $out );
 		exit;

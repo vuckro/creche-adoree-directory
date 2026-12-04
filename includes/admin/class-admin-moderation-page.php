@@ -246,7 +246,13 @@ final class Admin_Moderation_Page {
 							<?php
 							$before  = (string) ( $existing->{$k} ?? '' );
 							$after   = array_key_exists( $k, $payload ) ? (string) ( $payload[ $k ] ?? '' ) : $before;
-							$changed = trim( $before ) !== trim( $after );
+							if ( $k === 'description' ) {
+								// Comparaison sur le texte brut : la description importée contient du HTML.
+								$before = trim( wp_strip_all_tags( $before ) );
+								$after  = trim( wp_strip_all_tags( $after ) );
+							}
+							// Même règle que l'approbation : un champ vidé par le visiteur n'efface rien.
+							$changed = trim( $after ) !== '' && trim( $before ) !== trim( $after );
 							$bg      = $changed ? 'background:#fff9db;' : '';
 							?>
 							<tr style="<?php echo esc_attr( $bg ); ?>">

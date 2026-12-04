@@ -137,7 +137,7 @@ $map_lng      = $ville->longitude !== null ? (float) $ville->longitude : ( ! emp
 			</div>
 		<?php else : ?>
 			<?php if ( ! empty( $markers_payload ) ) : ?>
-				<div class="cad-map-wrap" style="margin-top:0;">
+				<div class="cad-map-wrap cad-map-wrap--flush">
 					<div
 						class="cad-map"
 						data-mode="ville"

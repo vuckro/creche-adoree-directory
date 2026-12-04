@@ -8,6 +8,7 @@ use CrecheAdoree\Directory\Data\Departments_Data;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Schema;
 use CrecheAdoree\Directory\Db\Ville_Repository;
+use CrecheAdoree\Directory\Directory_Cache;
 use CrecheAdoree\Directory\Import\Validator;
 use CrecheAdoree\Directory\Settings;
 
@@ -37,7 +38,18 @@ final class Geocoder {
 	}
 
 	public function handle_scheduled_batch( int $limit = 20 ): void {
-		$this->process_batch( max( 1, $limit ) );
+		$limit  = max( 1, $limit );
+		$result = $this->process_batch( $limit );
+
+		// Re-planifie explicitement le lot suivant : en contexte cron / Action Scheduler,
+		// l'action en cours compte encore comme « planifiée » et bloquerait enqueue_pending().
+		if ( $result['remaining'] > 0 && $result['processed'] > 0 ) {
+			if ( function_exists( 'as_schedule_single_action' ) ) {
+				as_schedule_single_action( time() + 5, self::HOOK_GEOCODE_BATCH, array( $limit ), self::AS_GROUP );
+			} else {
+				wp_schedule_single_event( time() + 5, self::HOOK_GEOCODE_BATCH, array( $limit ) );
+			}
+		}
 	}
 
 	/**
@@ -232,7 +244,7 @@ final class Geocoder {
 		);
 
 		if ( $res['ok'] ) {
-			$has_desc = trim( (string) ( $creche->description ?? '' ) ) !== '';
+			$has_desc = trim( wp_strip_all_tags( (string) ( $creche->description ?? '' ) ) ) !== '';
 			$repo->update(
 				$creche_id,
 				array(
@@ -297,12 +309,17 @@ final class Geocoder {
 
 		if ( $ok > 0 ) {
 			( new Ville_Repository() )->refresh_centroids();
-			wp_cache_flush();
 		}
 
 		$remaining = (int) $wpdb->get_var(
 			"SELECT COUNT(*) FROM {$table} WHERE coordonnees_verrouillees = 0 AND geocode_status = 'pending'"
 		);
+
+		// Purge unique des caches quand la file est vidée (et non à chaque lot de 20).
+		if ( $remaining === 0 && $ok > 0 ) {
+			Directory_Cache::invalidate();
+		}
+
 		if ( $remaining > 0 && ! wp_doing_cron() && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
 			$this->enqueue_pending( $limit );
 		}

@@ -198,6 +198,39 @@ final class Ville_Repository {
 	}
 
 	/**
+	 * Compteurs de crèches d'une ville (une ville mère PLM agrège ses arrondissements).
+	 *
+	 * @return array{en_ligne: int, total: int}
+	 */
+	public function count_creches( object $ville ): array {
+		global $wpdb;
+		$villes_table  = Schema::villes_table();
+		$creches_table = Schema::creches_table();
+
+		$row = ! empty( $ville->is_plm_parent )
+			? $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT SUM(CASE WHEN c.statut = 'en_ligne' THEN 1 ELSE 0 END) AS en_ligne, COUNT(c.id) AS total
+					 FROM {$creches_table} c INNER JOIN {$villes_table} v ON v.id = c.ville_id
+					 WHERE v.ville_mere_id = %d",
+					(int) $ville->id
+				)
+			)
+			: $wpdb->get_row(
+				$wpdb->prepare(
+					"SELECT SUM(CASE WHEN statut = 'en_ligne' THEN 1 ELSE 0 END) AS en_ligne, COUNT(id) AS total
+					 FROM {$creches_table} WHERE ville_id = %d",
+					(int) $ville->id
+				)
+			);
+
+		return array(
+			'en_ligne' => (int) ( $row->en_ligne ?? 0 ),
+			'total'    => (int) ( $row->total ?? 0 ),
+		);
+	}
+
+	/**
 	 * Départements ayant au moins 1 crèche en ligne, avec le compteur.
 	 *
 	 * @return array<int, array{code: string, nom: string, slug: string, count: int}>

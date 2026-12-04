@@ -100,8 +100,9 @@ final class Sitemap_Generator {
 		if ( ! $mysql_date || str_starts_with( $mysql_date, '0000' ) ) {
 			return '';
 		}
-		$ts = strtotime( $mysql_date );
-		return $ts ? gmdate( 'c', $ts ) : '';
+		// Les dates sont stockées en heure locale (current_time) : conversion fuseau WordPress → W3C.
+		$formatted = mysql2date( 'c', $mysql_date, false );
+		return is_string( $formatted ) ? $formatted : '';
 	}
 
 	private function output_index(): void {
@@ -241,7 +242,7 @@ final class Sitemap_Generator {
 		$offset = ( $page - 1 ) * self::PER_PAGE;
 		$rows   = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT c.slug, c.departement_code, c.updated_at, v.slug AS ville_slug
+				"SELECT c.slug, v.departement_code, c.updated_at, v.slug AS ville_slug
 				 FROM {$c_table} c
 				 INNER JOIN {$v_table} v ON v.id = c.ville_id
 				 WHERE c.statut = 'en_ligne'

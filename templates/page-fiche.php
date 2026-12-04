@@ -34,6 +34,7 @@ $cad_crumbs[] = array( 'label' => (string) $creche->nom, 'url' => '' );
 $type_label = ! empty( $creche->type_libelle ) ? (string) $creche->type_libelle : $short_type;
 $h1_text    = sprintf( '%s %s %s', $short_type, $creche->ville_nom, $creche->nom );
 $has_gps    = $creche->latitude !== null && $creche->longitude !== null;
+$is_collective = $creche->type_etablissement === 'creche_collective';
 
 $advantages = array();
 if ( ! empty( $creche->avantages ) ) {
@@ -112,7 +113,7 @@ if ( ! empty( $creche->avantages ) ) {
 		<div class="cad-fiche-layout">
 			<div>
 				<div class="cad-panel">
-					<h2 class="cad-h2" style="font-size:1.35rem;">Informations pratiques</h2>
+					<h2 class="cad-h2 cad-h2--panel">Informations pratiques</h2>
 					<div class="cad-h2-rule"></div>
 					<dl class="cad-specs">
 						<div class="cad-spec">
@@ -169,7 +170,7 @@ if ( ! empty( $creche->avantages ) ) {
 
 				<?php if ( ! empty( $advantages ) ) : ?>
 					<div class="cad-panel">
-						<h2 class="cad-h2" style="font-size:1.35rem;">Les + de la crèche</h2>
+						<h2 class="cad-h2 cad-h2--panel">Les + de la crèche</h2>
 						<div class="cad-h2-rule"></div>
 						<ul class="cad-advantages">
 							<?php foreach ( $advantages as $adv ) : ?>
@@ -181,9 +182,9 @@ if ( ! empty( $creche->avantages ) ) {
 
 				<?php if ( ! empty( $creche->description ) ) : ?>
 					<div class="cad-panel">
-						<h2 class="cad-h2" style="font-size:1.35rem;">Présentation de l'établissement</h2>
+						<h2 class="cad-h2 cad-h2--panel">Présentation de l'établissement</h2>
 						<div class="cad-h2-rule"></div>
-						<div style="line-height:1.72;color:var(--slate,#28415B);">
+						<div class="cad-prose">
 							<?php echo wp_kses_post( wpautop( (string) $creche->description ) ); ?>
 						</div>
 					</div>
@@ -191,7 +192,7 @@ if ( ! empty( $creche->avantages ) ) {
 
 				<?php if ( $has_gps ) : ?>
 					<div class="cad-panel">
-						<h2 class="cad-h2" style="font-size:1.35rem;">Localisation</h2>
+						<h2 class="cad-h2 cad-h2--panel">Localisation</h2>
 						<div class="cad-h2-rule"></div>
 						<div
 							class="cad-map cad-map--fiche"
@@ -217,12 +218,12 @@ if ( ! empty( $creche->avantages ) ) {
 				</div>
 			</div>
 
-			<aside>
-				<?php if ( $creche->type_etablissement === 'creche_collective' ) : ?>
+			<aside class="cad-fiche-aside">
+				<?php if ( $is_collective ) : ?>
 					<div class="cad-panel cad-fiche-sim">
-						<h2 class="cad-h2" style="font-size:1.3rem;">Estimer votre tarif en crèche</h2>
+						<h2 class="cad-h2 cad-h2--panel">Estimer votre tarif en crèche</h2>
 						<div class="cad-h2-rule"></div>
-						<p style="font-size:0.94rem;color:var(--muted,#4B647E);margin-bottom:16px;">
+						<p class="cad-panel__text">
 							Tarification encadrée par la CAF (barème PSU). Simulez votre reste à charge mensuel :
 						</p>
 						<div class="ca-sim-card">
@@ -267,26 +268,26 @@ if ( ! empty( $creche->avantages ) ) {
 							</form>
 						</div>
 					</div>
-				<?php else : ?>
-					<div class="cad-panel cad-panel--highlight">
-						<h2 class="cad-h2" style="font-size:1.3rem;">Tarif de la micro-crèche</h2>
-						<div class="cad-h2-rule"></div>
-						<p style="font-weight:700;color:var(--ink,#162E47);font-size:1.05rem;margin:0 0 12px;">
-							Un devis vous sera communiqué avant la visite.
-						</p>
-						<p style="font-size:0.94rem;color:var(--slate,#28415B);line-height:1.6;margin:0 0 16px;">
-							Les micro-crèches appliquent une tarification libre et ouvrent droit au Complément de libre choix du Mode de Garde (CMG) versé par la CAF ainsi qu'au crédit d'impôt famille.
-						</p>
-						<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/aides-financieres-creche/' ) ); ?>">Découvrir les aides financières</a>
-					</div>
 				<?php endif; ?>
-
-				<div class="cad-panel">
-					<h3 style="margin:0 0 10px;font-family:'Bricolage Grotesque',Poppins,sans-serif;color:var(--ink,#162E47);">Besoin d'aide pour votre inscription ?</h3>
-					<p style="font-size:0.94rem;color:var(--slate,#28415B);line-height:1.6;margin:0 0 16px;">
-						Nos conseillers Crèche Adorée vous accompagnent gratuitement pour trouver la place la plus adaptée à vos contraintes.
-					</p>
-					<a class="cad-btn-primary" style="width:100%;box-sizing:border-box;" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Déposer ma demande</a>
+				<div class="cad-fiche-aside__sticky">
+					<?php if ( ! $is_collective ) : ?>
+						<div class="cad-panel cad-panel--highlight">
+							<h2 class="cad-h2 cad-h2--panel">Tarif de la micro-crèche</h2>
+							<div class="cad-h2-rule"></div>
+							<p class="cad-panel__lead">
+								Un devis vous sera communiqué avant la visite.
+							</p>
+							<p class="cad-panel__text">
+								Les micro-crèches appliquent une tarification libre et ouvrent droit au Complément de libre choix du Mode de Garde (CMG) versé par la CAF ainsi qu'au crédit d'impôt famille.
+							</p>
+							<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/aides-financieres-creche/' ) ); ?>">Découvrir les aides financières</a>
+						</div>
+					<?php endif; ?>
+					<div class="cad-panel cad-help-card">
+						<h2 class="cad-help-card__title">Besoin d'aide pour votre inscription ?</h2>
+						<p class="cad-panel__text">Nos conseillers Crèche Adorée vous accompagnent gratuitement pour trouver la place la plus adaptée à vos contraintes.</p>
+						<a class="cad-btn-primary cad-btn-block" href="<?php echo esc_url( home_url( '/inscription/' ) ); ?>">Déposer ma demande</a>
+					</div>
 				</div>
 			</aside>
 		</div>

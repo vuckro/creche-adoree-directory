@@ -9,6 +9,7 @@ use CrecheAdoree\Directory\Data\Slugger;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Redirect_Repository;
 use CrecheAdoree\Directory\Db\Ville_Repository;
+use CrecheAdoree\Directory\Directory_Cache;
 use CrecheAdoree\Directory\Geo\Geocoder;
 
 defined( 'ABSPATH' ) || exit;
@@ -42,6 +43,10 @@ final class Creche_Importer {
 	 * }
 	 */
 	public function import_create( string $file_path, array $options = array() ): array {
+		$this->prepare_long_run();
+		$published_ids = array();
+		$has_writes    = false;
+
 		$orig_name      = (string) ( $options['original_filename'] ?? '' );
 		$default_status = (string) ( $options['default_status'] ?? 'hors_ligne' );
 		$dry_run        = ! empty( $options['dry_run'] );
@@ -123,7 +128,10 @@ final class Creche_Importer {
 
 				$insert_data             = $check['data'];
 				$insert_data['ville_id'] = (int) $ville->id;
-				$this->creches->insert( $insert_data );
+				$new_id                  = $this->creches->insert( $insert_data );
+				if ( ( $insert_data['statut'] ?? '' ) === 'en_ligne' ) {
+					$published_ids[] = $new_id;
+				}
 			}
 
 			++$created;
@@ -133,6 +141,10 @@ final class Creche_Importer {
 			if ( ( $check['data']['geocode_status'] ?? '' ) === 'pending' ) {
 				++$geocode_pending;
 			}
+		}
+
+		if ( ! $dry_run && $created > 0 ) {
+			$this->after_write( $published_ids );
 		}
 
 		$report_filename = $errors && ! $dry_run ? $this->write_error_report( $errors, 'create' ) : '';
@@ -178,6 +190,10 @@ final class Creche_Importer {
 	}
 
 	private function run_update_pipeline( string $file_path, string $orig_name, bool $dry_run ): array {
+		$this->prepare_long_run();
+		$published_ids = array();
+		$has_writes    = false;
+
 		$parsed = Spreadsheet_Reader::read( $file_path, $orig_name );
 
 		$will_update        = 0;
@@ -278,6 +294,10 @@ final class Creche_Importer {
 				}
 
 				$this->creches->update( (int) $existing->id, $diff );
+				$has_writes = true;
+				if ( ( $diff['statut'] ?? '' ) === 'en_ligne' ) {
+					$published_ids[] = (int) $existing->id;
+				}
 
 				// Si la fiche est en ligne et que l'URL change, enregistrer une 301 directe.
 				$updated = $this->creches->find_by_id( (int) $existing->id );
@@ -289,6 +309,10 @@ final class Creche_Importer {
 					}
 				}
 			}
+		}
+
+		if ( ! $dry_run && $has_writes ) {
+			$this->after_write( $published_ids );
 		}
 
 		$report_filename = $errors && ! $dry_run ? $this->write_error_report( $errors, 'update' ) : '';
@@ -458,14 +482,33 @@ final class Creche_Importer {
 	 *
 	 * @param array<int, array{row_num: int, code_c: string, column: string, reason: string}> $errors
 	 */
+	/**
+	 * Un import de plusieurs milliers de lignes dépasse les limites PHP par défaut d'o2switch.
+	 */
+	private function prepare_long_run(): void {
+		wp_raise_memory_limit( 'admin' );
+		if ( function_exists( 'set_time_limit' ) ) {
+			set_time_limit( 0 );
+		}
+	}
+
+	/**
+	 * Effets de bord communs après écriture : levée des anciennes 301/410 sur les fiches publiées,
+	 * centroïdes, redirections V1 et purge des caches.
+	 *
+	 * @param array<int, int> $published_ids
+	 */
+	private function after_write( array $published_ids ): void {
+		if ( $published_ids ) {
+			$this->redirects->clear_for_creche_ids( $published_ids );
+		}
+		Directory_Cache::invalidate();
+	}
+
 	private function write_error_report( array $errors, string $mode ): string {
 		$dir = self::reports_dir();
-		if ( ! wp_mkdir_p( $dir ) ) {
+		if ( ! is_dir( $dir ) ) {
 			return '';
-		}
-		$htaccess = $dir . '/.htaccess';
-		if ( ! file_exists( $htaccess ) ) {
-			file_put_contents( $htaccess, "Deny from all\n" );
 		}
 
 		$filename = sprintf( 'rapport-erreurs-%s-%s.csv', $mode, gmdate( 'Y-m-d_His' ) );
@@ -496,8 +539,28 @@ final class Creche_Importer {
 		return $filename;
 	}
 
+	/**
+	 * Dossier privé des fichiers d'import en attente et des rapports (jamais accessible publiquement)
+	 * ; les fichiers de plus de 48 h sont purgés automatiquement.
+	 */
 	public static function reports_dir(): string {
 		$upload = wp_upload_dir();
-		return trailingslashit( $upload['basedir'] ) . 'cad-reports';
+		$dir    = trailingslashit( $upload['basedir'] ) . 'cad-reports';
+
+		if ( wp_mkdir_p( $dir ) ) {
+			if ( ! file_exists( $dir . '/.htaccess' ) ) {
+				file_put_contents( $dir . '/.htaccess', "Require all denied\nDeny from all\n" );
+			}
+			if ( ! file_exists( $dir . '/index.php' ) ) {
+				file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
+			}
+			foreach ( (array) glob( $dir . '/*.{csv,xlsx}', GLOB_BRACE ) as $file ) {
+				if ( is_string( $file ) && filemtime( $file ) < time() - 2 * DAY_IN_SECONDS ) {
+					wp_delete_file( $file );
+				}
+			}
+		}
+
+		return $dir;
 	}
 }

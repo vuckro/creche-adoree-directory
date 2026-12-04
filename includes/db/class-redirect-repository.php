@@ -106,4 +106,65 @@ final class Redirect_Repository {
 		);
 		return $res !== false;
 	}
+
+	/**
+	 * Une fiche (re)publiée doit répondre en 200 : retire les anciennes règles 301/410
+	 * qui masqueraient sa propre URL ou celle de sa page ville (ex. ville retombée à 0 puis repeuplée).
+	 *
+	 * @param string $creche_path Chemin public de la fiche, ex. /creche/paris/75011-paris-11e/c812/
+	 */
+	public function clear_for_live_path( string $creche_path ): void {
+		if ( $creche_path === '' ) {
+			return;
+		}
+		$clean = Slugger::normalize_path( $creche_path );
+		$this->delete_for_source( $clean );
+
+		$segments = array_values( array_filter( explode( '/', trim( $clean, '/' ) ) ) );
+		if ( count( $segments ) >= 3 ) {
+			$this->delete_for_source( '/' . $segments[0] . '/' . $segments[1] . '/' . $segments[2] . '/' );
+		}
+	}
+
+	/**
+	 * Version par lots de clear_for_live_path() pour les publications massives (requêtes groupées par 500).
+	 *
+	 * @param array<int, int> $creche_ids
+	 */
+	public function clear_for_creche_ids( array $creche_ids ): void {
+		global $wpdb;
+		$creches_table   = Schema::creches_table();
+		$villes_table    = Schema::villes_table();
+		$redirects_table = Schema::redirects_table();
+
+		foreach ( array_chunk( array_map( 'intval', $creche_ids ), 500 ) as $chunk ) {
+			$in   = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT c.slug, v.slug AS ville_slug, v.departement_code
+					 FROM {$creches_table} c INNER JOIN {$villes_table} v ON v.id = c.ville_id
+					 WHERE c.id IN ({$in})",
+					...$chunk
+				)
+			);
+
+			$paths = array();
+			foreach ( $rows as $row ) {
+				$dept = \CrecheAdoree\Directory\Data\Departments_Data::get_by_code( (string) $row->departement_code );
+				if ( ! $dept ) {
+					continue;
+				}
+				$ville_path           = '/creche/' . $dept['slug'] . '/' . $row->ville_slug . '/';
+				$paths[ $ville_path ] = true;
+				$paths[ $ville_path . $row->slug . '/' ] = true;
+			}
+			if ( ! $paths ) {
+				continue;
+			}
+
+			$list = array_keys( $paths );
+			$ph   = implode( ',', array_fill( 0, count( $list ), '%s' ) );
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$redirects_table} WHERE source_path IN ({$ph})", ...$list ) );
+		}
+	}
 }

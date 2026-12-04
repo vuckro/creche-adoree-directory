@@ -38,6 +38,7 @@ final class Admin_Menu {
 
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		$this->creches_page->init_actions();
 		$this->villes_page->init_actions();
 		$this->import_page->init_actions();
@@ -114,6 +115,25 @@ final class Admin_Menu {
 			'manage_options',
 			'cad-settings',
 			array( $this, 'render_settings_page' )
+		);
+	}
+
+	public function enqueue_assets(): void {
+		$page = isset( $_GET['page'] ) ? sanitize_key( (string) wp_unslash( $_GET['page'] ) ) : '';
+		if ( ! str_starts_with( $page, 'cad-' ) ) {
+			return;
+		}
+
+		wp_enqueue_style( 'cad-admin', CAD_PLUGIN_URL . 'assets/css/admin.css', array(), CAD_VERSION );
+		wp_enqueue_script(
+			'cad-admin',
+			CAD_PLUGIN_URL . 'assets/js/admin.js',
+			array(),
+			CAD_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 

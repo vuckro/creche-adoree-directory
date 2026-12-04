@@ -25,7 +25,7 @@ $type_label = ! empty( $cad_item->type_libelle )
 ?>
 <article class="cad-card" data-type="<?php echo esc_attr( (string) $cad_item->type_etablissement ); ?>" data-partenaire="<?php echo ! empty( $cad_item->is_partenaire ) ? '1' : '0'; ?>">
 	<div>
-		<div class="cad-pills" style="margin-top:0;margin-bottom:10px;">
+		<div class="cad-pills cad-card__pills">
 			<span class="cad-pill"><?php echo esc_html( $type_label ); ?></span>
 			<?php if ( ! empty( $cad_item->is_partenaire ) ) : ?>
 				<span class="cad-pill cad-pill--partner">Partenaire</span>

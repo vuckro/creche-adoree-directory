@@ -66,7 +66,7 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 </section>
 
 <section class="cad-section">
-	<div class="cad-wrap" style="max-width:860px;">
+	<div class="cad-wrap cad-wrap--narrow">
 		<?php if ( is_array( $form_result ) && ! empty( $form_result['ok'] ) ) : ?>
 			<div class="cad-alert cad-alert--success" role="status">
 				<strong>Merci pour votre contribution !</strong><br>
@@ -108,7 +108,7 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 						</div>
 					</div>
 				<?php else : ?>
-					<h2 class="cad-h2" style="font-size:1.3rem;">Informations de l'établissement</h2>
+					<h2 class="cad-h2 cad-h2--panel">Informations de l'établissement</h2>
 					<div class="cad-h2-rule"></div>
 					<div class="cad-form-grid">
 						<div class="cad-field">
@@ -175,9 +175,9 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 					</div>
 				<?php endif; ?>
 
-				<hr style="border:0;border-top:1px solid var(--line,#D4E1EE);margin:24px 0;" />
+				<hr class="cad-divider" />
 
-				<h2 class="cad-h2" style="font-size:1.3rem;">Vos coordonnées (non publiées)</h2>
+				<h2 class="cad-h2 cad-h2--panel">Vos coordonnées (non publiées)</h2>
 				<div class="cad-h2-rule"></div>
 				<div class="cad-form-grid">
 					<div class="cad-field">
@@ -206,7 +206,7 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 				</label>
 
 				<?php if ( $site_key !== '' ) : ?>
-					<div class="cf-turnstile" style="margin:16px 0;" data-sitekey="<?php echo esc_attr( $site_key ); ?>"></div>
+					<div class="cf-turnstile cad-turnstile" data-sitekey="<?php echo esc_attr( $site_key ); ?>"></div>
 				<?php endif; ?>
 
 				<div class="cad-actions-inline">

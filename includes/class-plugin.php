@@ -52,6 +52,13 @@ final class Plugin {
 	 * Exécuté à la désactivation du plugin.
 	 */
 	public static function deactivate(): void {
+		// Retire les tâches récurrentes (purge RGPD, file de géocodage) ; les lots planifiés par l'admin sont conservés.
+		foreach ( array( 'cad_rgpd_purge', 'cad_geocode_batch' ) as $hook ) {
+			wp_clear_scheduled_hook( $hook );
+			if ( function_exists( 'as_unschedule_all_actions' ) ) {
+				as_unschedule_all_actions( $hook );
+			}
+		}
 		flush_rewrite_rules();
 	}
 

@@ -99,7 +99,7 @@ final class Directory_Rest {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT c.id, c.code_c, c.slug, c.nom, c.adresse, c.code_postal, c.ville_nom, c.departement_code,
+				"SELECT c.id, c.code_c, c.slug, c.nom, c.adresse, c.code_postal, c.ville_nom, v.departement_code,
 				        c.type_etablissement, c.type_libelle, c.latitude, c.longitude, c.is_partenaire,
 				        v.slug AS ville_slug
 				 FROM {$creches_table} c

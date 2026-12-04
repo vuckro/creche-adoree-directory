@@ -1,0 +1,316 @@
+/* Crèche Adorée — Annuaire : back-office (listes et écrans d'édition). */
+
+.cad-admin .wp-heading-inline + .cad-status {
+  margin-left: 8px;
+  vertical-align: 4px;
+}
+
+/* Indicateurs cliquables (filtres rapides) */
+.cad-admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 16px 0 14px;
+}
+
+.cad-admin-kpis .card {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 12px 14px;
+  display: block;
+  box-sizing: border-box;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cad-admin-kpis a.card:hover,
+.cad-admin-kpis a.card:focus {
+  border-color: #2271b1;
+}
+
+.cad-admin-kpis .card.is-active {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+.cad-admin-kpis strong {
+  display: block;
+  font-size: 1.35em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.cad-kpi--online strong { color: #0a7a3f; }
+.cad-kpi--offline strong { color: #50575e; }
+.cad-kpi--incomplete strong { color: #996800; }
+
+/* Barre de filtres */
+.cad-admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.cad-admin-filters .cad-admin-count {
+  margin-left: auto;
+  color: #50575e;
+}
+
+/* Pastilles de statut */
+.cad-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.cad-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cad-status--online { background: #e7f5ec; color: #0a6b38; }
+.cad-status--offline { background: #f0f0f1; color: #50575e; }
+
+.cad-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  vertical-align: 1px;
+}
+
+.cad-tag--warning { background: #fcf0d6; color: #7a5200; }
+.cad-tag--muted { background: #f0f0f1; color: #50575e; }
+
+.cad-row-sub {
+  display: block;
+  margin-top: 2px;
+  color: #646970;
+}
+
+/* Actions de ligne : toujours lisibles, pleine intensité au survol */
+.cad-admin .row-actions {
+  position: static;
+  left: auto;
+  color: #a7aaad;
+  opacity: 0.85;
+}
+
+.cad-admin tr:hover .row-actions,
+.cad-admin tr:focus-within .row-actions {
+  opacity: 1;
+}
+
+.cad-admin .row-actions .cad-action--unpublish a { color: #b32d2e; }
+.cad-admin .row-actions .cad-action--publish a { color: #0a6b38; font-weight: 600; }
+
+.cad-admin .column-code { width: 80px; }
+.cad-admin .column-statut { width: 110px; }
+.cad-admin .column-gps { width: 90px; }
+.cad-admin .column-count { width: 150px; }
+.cad-admin .column-seo { width: 110px; }
+
+/* Écrans d'édition (gabarit natif #poststuff) */
+.cad-edit .postbox .inside {
+  margin: 0;
+  padding: 16px 18px 18px;
+}
+
+.cad-edit .postbox-header h2 {
+  font-size: 14px;
+  padding: 10px 18px;
+  margin: 0;
+}
+
+.cad-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.cad-fields--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cad-admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cad-admin-field--full {
+  grid-column: 1 / -1;
+}
+
+.cad-admin-field > label,
+.cad-admin-field__label {
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.cad-admin-field input[type="text"],
+.cad-admin-field input[type="number"],
+.cad-admin-field select,
+.cad-admin-field textarea {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.cad-admin-field .description {
+  margin: 0;
+}
+
+.cad-counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.cad-counter.is-over {
+  color: #b32d2e;
+  font-weight: 600;
+}
+
+/* Colonne latérale : publication et complétude */
+.cad-side-list {
+  margin: 0;
+}
+
+.cad-side-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f1;
+}
+
+.cad-side-list > div:last-child {
+  border-bottom: 0;
+}
+
+.cad-side-list dt {
+  color: #50575e;
+}
+
+.cad-side-list dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+
+.cad-status-choice {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.cad-status-choice label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cad-status-choice label:has(input:checked) {
+  border-color: #2271b1;
+  background: #f0f6fc;
+}
+
+.cad-status-choice input {
+  margin-top: 2px;
+}
+
+.cad-status-choice small {
+  display: block;
+  color: #646970;
+  font-weight: 400;
+}
+
+.cad-publish-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f1;
+}
+
+.cad-publish-actions .button {
+  width: 100%;
+  text-align: center;
+  justify-content: center;
+}
+
+.cad-checklist {
+  margin: 0;
+}
+
+.cad-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+
+.cad-checklist .dashicons {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.cad-checklist .is-ok .dashicons { color: #0a6b38; }
+.cad-checklist .is-missing .dashicons { color: #b32d2e; }
+
+.cad-danger .postbox-header h2 {
+  color: #b32d2e;
+}
+
+.cad-danger select {
+  width: 100%;
+  max-width: none;
+  margin: 6px 0 10px;
+}
+
+.cad-public-url {
+  display: block;
+  margin-top: 4px;
+  word-break: break-all;
+}
+
+@media (max-width: 850px) {
+  .cad-fields,
+  .cad-fields--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 782px) {
+  .cad-admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cad-admin-filters .cad-admin-count {
+    margin-left: 0;
+    width: 100%;
+  }
+}

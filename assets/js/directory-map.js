@@ -143,7 +143,8 @@
 
       if (initialMarkers.length > 0) {
         renderMarkers(initialMarkers, true);
-        if (mode === 'ville') return;
+        // Ville ou résultats de recherche : la carte reflète exactement la liste HTML, sans rechargement au déplacement.
+        return;
       }
 
       if (mode === 'search' && cfg.restUrl) {
@@ -173,7 +174,7 @@
         });
 
         if (initialMarkers.length === 0) {
-          // Si Paris/IDF ou zone par défaut sans résultats pré-injectés, charger la zone visible initiale.
+          // Vue nationale sans recherche : charge les points de la zone visible initiale.
           loadViewportMarkers();
         }
       }
@@ -279,6 +280,7 @@
     input.addEventListener('input', function () {
       latInput.value = '';
       lngInput.value = '';
+      currentItems = [];
       var val = input.value.trim();
       clearTimeout(timer);
       if (val.length < 3) {

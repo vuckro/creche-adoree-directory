@@ -3,7 +3,7 @@
  * Plugin Name:       Crèche Adorée — Annuaire
  * Plugin URI:        https://crecheadoree.fr/
  * Description:       Annuaire SEO des crèches et micro-crèches partenaires, import/export CSV & XLSX, redirections 301/410 et modération.
- * Version:           1.1.1
+ * Version:           1.2.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            WaasKit
@@ -17,7 +17,7 @@ namespace CrecheAdoree\Directory;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CAD_VERSION', '1.1.1' );
+define( 'CAD_VERSION', '1.2.0' );
 define( 'CAD_DB_VERSION', '1.0.0' );
 define( 'CAD_PLUGIN_FILE', __FILE__ );
 define( 'CAD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );

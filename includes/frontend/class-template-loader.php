@@ -78,7 +78,8 @@ final class Template_Loader {
 			$type  = isset( $_GET['type'] ) ? sanitize_key( (string) wp_unslash( $_GET['type'] ) ) : '';
 			$type  = in_array( $type, array( 'creche_collective', 'micro_creche' ), true ) ? $type : '';
 
-			$has_params = ( $q !== '' || ( $lat !== null && $lng !== null ) || $type !== '' || isset( $_GET['rayon'] ) );
+			// Toute URL /creche/ avec paramètres (recherche, utm_*, fbclid…) est noindex + canonique vers /creche/.
+			$has_params = ! empty( $_GET );
 			$results    = array();
 			if ( $lat !== null && $lng !== null && $lat !== 0.0 && $lng !== 0.0 ) {
 				$results = $creches->search_radius( $lat, $lng, (float) $rayon, $type !== '' ? $type : null, 100 );
@@ -185,6 +186,8 @@ final class Template_Loader {
 		}
 
 		if ( in_array( $view, array( 'mod_add', 'mod_edit', 'mod_delete' ), true ) ) {
+			// Les formulaires embarquent un nonce : ils ne doivent jamais être servis depuis un cache de pages.
+			nocache_headers();
 			$req_map = array(
 				'mod_add'    => 'add',
 				'mod_edit'   => 'edit',

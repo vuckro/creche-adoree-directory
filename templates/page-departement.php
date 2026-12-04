@@ -84,13 +84,13 @@ $zone_label = $is_paris && empty( $standard )
 			<h2 class="cad-h2"><?php echo esc_html( $plm_parent->nom . ' par arrondissement' ); ?></h2>
 			<div class="cad-h2-rule"></div>
 			<?php if ( ! $is_paris ) : ?>
-				<p style="margin-bottom:20px;">
+				<p class="cad-block-gap">
 					<a class="cad-btn-secondary" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $plm_parent->slug . '/' ) ); ?>">
 						<?php echo esc_html( 'Voir la page globale ' . $plm_parent->nom ); ?>
 					</a>
 				</p>
 			<?php endif; ?>
-			<div class="cad-grid" style="<?php echo ! empty( $standard ) ? 'margin-bottom:44px;' : ''; ?>">
+			<div class="cad-grid<?php echo ! empty( $standard ) ? ' cad-grid--spaced' : ''; ?>">
 				<?php foreach ( $arronds as $v ) : ?>
 					<a class="cad-link-tile" href="<?php echo esc_url( home_url( '/creche/' . $dept['slug'] . '/' . $v->slug . '/' ) ); ?>">
 						<span><?php echo esc_html( $v->nom . ' (' . $v->code_postal_principal . ')' ); ?></span>

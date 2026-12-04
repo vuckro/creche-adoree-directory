@@ -136,6 +136,7 @@ final class Router {
 			$creche    = $creches->find_by_slug( $code_slug );
 			if ( ! $creche || $creche->statut !== 'en_ligne' ) {
 				$this->send_404();
+				return;
 			}
 			return;
 		}
@@ -145,6 +146,7 @@ final class Router {
 			$dept      = Departments_Data::get_by_slug( $dept_slug );
 			if ( ! $dept || count( $villes->get_active_villes_by_dept( $dept['code'] ) ) === 0 ) {
 				$this->send_404();
+				return;
 			}
 			return;
 		}
@@ -157,14 +159,17 @@ final class Router {
 
 			if ( ! $dept || ! $ville || $ville->departement_code !== $dept['code'] ) {
 				$this->send_404();
+				return;
 			}
 
 			if ( ! empty( $ville->is_plm_parent ) ) {
 				if ( count( $villes->get_active_arrondissements( (int) $ville->id ) ) === 0 ) {
 					$this->send_404();
+					return;
 				}
 			} elseif ( count( $creches->get_by_ville( (int) $ville->id, true ) ) === 0 ) {
 				$this->send_404();
+				return;
 			}
 			return;
 		}
@@ -177,12 +182,14 @@ final class Router {
 			$creche = $creches->find_by_slug( $code_slug );
 			if ( ! $creche || $creche->statut !== 'en_ligne' ) {
 				$this->send_404();
+				return;
 			}
 
 			$ville = $villes->find_by_id( (int) $creche->ville_id );
 			$dept  = $ville ? Departments_Data::get_by_code( (string) $ville->departement_code ) : null;
 			if ( ! $ville || ! $dept ) {
 				$this->send_404();
+				return;
 			}
 
 			// Vérifie la cohérence de la hiérarchie URL ; si le slug ville/dépt ne correspond pas, redirige en 301 vers le chemin canonique.
