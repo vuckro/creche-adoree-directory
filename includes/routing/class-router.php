@@ -41,6 +41,21 @@ final class Router {
 			'top'
 		);
 		add_rewrite_rule(
+			'^creche/proposer/?$',
+			'index.php?cad_view=mod_add',
+			'top'
+		);
+		add_rewrite_rule(
+			'^creche/modifier/([^/]+)/?$',
+			'index.php?cad_view=mod_edit&cad_code_c=$matches[1]',
+			'top'
+		);
+		add_rewrite_rule(
+			'^creche/supprimer/([^/]+)/?$',
+			'index.php?cad_view=mod_delete&cad_code_c=$matches[1]',
+			'top'
+		);
+		add_rewrite_rule(
 			'^creche/([^/]+)/?$',
 			'index.php?cad_view=departement&cad_dept=$matches[1]',
 			'top'
@@ -115,6 +130,15 @@ final class Router {
 
 		$villes  = new Ville_Repository();
 		$creches = new Creche_Repository();
+
+		if ( in_array( $view, array( 'mod_edit', 'mod_delete' ), true ) ) {
+			$code_slug = (string) get_query_var( 'cad_code_c', '' );
+			$creche    = $creches->find_by_slug( $code_slug );
+			if ( ! $creche || $creche->statut !== 'en_ligne' ) {
+				$this->send_404();
+			}
+			return;
+		}
 
 		if ( $view === 'departement' ) {
 			$dept_slug = (string) get_query_var( 'cad_dept', '' );

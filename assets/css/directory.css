@@ -566,3 +566,81 @@
     padding: 20px 18px;
   }
 }
+
+/* Moderation public forms & alerts */
+.cad-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cad-field--full {
+  grid-column: 1 / -1;
+}
+
+.cad-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line, #D4E1EE);
+  border-radius: 12px;
+  background: #F7FAFD;
+  color: var(--ink, #162E47);
+  font-family: inherit;
+  font-size: 0.95rem;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.cad-textarea:focus {
+  outline: 2px solid var(--primary, #235789);
+  outline-offset: 1px;
+  background: #FFFFFF;
+}
+
+.cad-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--slate, #28415B);
+  cursor: pointer;
+}
+
+.cad-consent input {
+  margin-top: 4px;
+}
+
+.cad-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cad-alert {
+  padding: 16px 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  line-height: 1.55;
+}
+
+.cad-alert--success {
+  background: #EBF6F1;
+  color: #185C3F;
+  border: 1px solid #CBE7D8;
+}
+
+.cad-alert--error {
+  background: #FDEEEE;
+  color: #9C2525;
+  border: 1px solid #F3C4C4;
+}
+
+@media (max-width: 640px) {
+  .cad-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

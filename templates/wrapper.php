@@ -18,6 +18,9 @@ $cad_view_map = array(
 	'departement' => CAD_PLUGIN_DIR . 'templates/page-departement.php',
 	'ville'       => CAD_PLUGIN_DIR . 'templates/page-ville.php',
 	'fiche'       => CAD_PLUGIN_DIR . 'templates/page-fiche.php',
+	'mod_add'     => CAD_PLUGIN_DIR . 'templates/page-moderation-form.php',
+	'mod_edit'    => CAD_PLUGIN_DIR . 'templates/page-moderation-form.php',
+	'mod_delete'  => CAD_PLUGIN_DIR . 'templates/page-moderation-form.php',
 );
 
 $cad_view_file = $cad_view_map[ $cad_context['view'] ] ?? '';

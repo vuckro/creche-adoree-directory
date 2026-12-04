@@ -129,6 +129,10 @@ if ( count( $depts ) > 10 && empty( $q['lat'] ) ) {
 					</a>
 				<?php endforeach; ?>
 			</div>
+			<p style="margin:26px 0 0;font-size:0.95rem;color:var(--muted,#4B647E);">
+				Votre établissement ne figure pas encore dans l'annuaire ?
+				<a href="<?php echo esc_url( home_url( '/creche/proposer/' ) ); ?>" style="color:var(--primary,#235789);font-weight:600;">Proposer une nouvelle crèche</a>
+			</p>
 		</div>
 	</section>
 <?php endif; ?>

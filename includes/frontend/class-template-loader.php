@@ -7,6 +7,7 @@ namespace CrecheAdoree\Directory\Frontend;
 use CrecheAdoree\Directory\Data\Departments_Data;
 use CrecheAdoree\Directory\Db\Creche_Repository;
 use CrecheAdoree\Directory\Db\Ville_Repository;
+use CrecheAdoree\Directory\Moderation\Moderation_Service;
 use CrecheAdoree\Directory\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -172,6 +173,66 @@ final class Template_Loader {
 			return;
 		}
 
+		if ( in_array( $view, array( 'mod_add', 'mod_edit', 'mod_delete' ), true ) ) {
+			$req_map = array(
+				'mod_add'    => 'add',
+				'mod_edit'   => 'edit',
+				'mod_delete' => 'delete',
+			);
+			$req_type = $req_map[ $view ];
+			$creche   = null;
+			$ville    = null;
+			$dept     = null;
+
+			if ( $view !== 'mod_add' ) {
+				$code_slug = (string) get_query_var( 'cad_code_c', '' );
+				$creche    = $creches->find_by_slug( $code_slug );
+				if ( ! $creche || $creche->statut !== 'en_ligne' ) {
+					return;
+				}
+				$ville = $villes->find_by_id( (int) $creche->ville_id );
+				$dept  = $ville ? Departments_Data::get_by_code( (string) $ville->departement_code ) : null;
+			}
+
+			$form_result = null;
+			$post_values = array();
+			if ( $_SERVER['REQUEST_METHOD'] === 'POST' && ! empty( $_POST['cad_mod_nonce'] ) ) {
+				$nonce = sanitize_text_field( (string) wp_unslash( $_POST['cad_mod_nonce'] ) );
+				if ( wp_verify_nonce( $nonce, 'cad_mod_form_' . $req_type ) ) {
+					$post_values = wp_unslash( $_POST );
+					$form_result = Moderation_Service::instance()->submit_request( $req_type, $creche, $post_values );
+				} else {
+					$form_result = array( 'ok' => false, 'error' => 'Session expirée, merci de recharger la page et réessayer.', 'request_id' => 0 );
+				}
+			}
+
+			$title_map = array(
+				'add'    => 'Proposer une nouvelle crèche | Crèche Adorée',
+				'edit'   => sprintf( 'Proposer une modification — %s | Crèche Adorée', $creche ? $creche->nom : '' ),
+				'delete' => sprintf( 'Signaler une fermeture — %s | Crèche Adorée', $creche ? $creche->nom : '' ),
+			);
+
+			$this->context = array(
+				'view'          => $view,
+				'request_type'  => $req_type,
+				'title'         => $title_map[ $req_type ],
+				'description'   => 'Formulaire de contribution annuaire Crèche Adorée (soumis à validation avant publication).',
+				'canonical'     => $view === 'mod_add'
+					? home_url( '/creche/proposer/' )
+					: home_url( '/creche/' . ( $req_type === 'edit' ? 'modifier' : 'supprimer' ) . '/' . ( $creche ? $creche->slug : '' ) . '/' ),
+				'noindex'       => true,
+				'robots_content'=> 'noindex, nofollow',
+				'has_map'       => false,
+				'has_turnstile' => trim( (string) Settings::get( 'turnstile_site_key', '' ) ) !== '',
+				'creche'        => $creche,
+				'ville'         => $ville,
+				'dept'          => $dept,
+				'form_result'   => $form_result,
+				'post_values'   => $post_values,
+			);
+			return;
+		}
+
 		if ( $view === 'fiche' ) {
 			$code_slug = (string) get_query_var( 'cad_code_c', '' );
 			$creche    = $creches->find_by_slug( $code_slug );
@@ -257,6 +318,19 @@ final class Template_Loader {
 				'before'
 			);
 		}
+
+		if ( ! empty( $this->context['has_turnstile'] ) ) {
+			wp_enqueue_script(
+				'cad-turnstile',
+				'https://challenges.cloudflare.com/turnstile/v0/api.js',
+				array(),
+				null,
+				array(
+					'in_footer' => true,
+					'strategy'  => 'defer',
+				)
+			);
+		}
 	}
 
 	public function filter_document_title( string $title ): string {
@@ -277,7 +351,8 @@ final class Template_Loader {
 			printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( (string) $this->context['canonical'] ) );
 		}
 		if ( ! empty( $this->context['noindex'] ) ) {
-			echo '<meta name="robots" content="noindex, follow" />' . "\n";
+			$robots = (string) ( $this->context['robots_content'] ?? 'noindex, follow' );
+			printf( '<meta name="robots" content="%s" />' . "\n", esc_attr( $robots ) );
 		}
 	}
 

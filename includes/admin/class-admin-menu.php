@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace CrecheAdoree\Directory\Admin;
 
+use CrecheAdoree\Directory\Db\Moderation_Repository;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -17,12 +19,14 @@ final class Admin_Menu {
 	private Admin_Villes_Page $villes_page;
 	private Admin_Import_Page $import_page;
 	private Admin_Batch_Page $batch_page;
+	private Admin_Moderation_Page $moderation_page;
 
 	private function __construct() {
-		$this->creches_page = new Admin_Creches_Page();
-		$this->villes_page  = new Admin_Villes_Page();
-		$this->import_page  = new Admin_Import_Page();
-		$this->batch_page   = new Admin_Batch_Page();
+		$this->creches_page    = new Admin_Creches_Page();
+		$this->villes_page     = new Admin_Villes_Page();
+		$this->import_page     = new Admin_Import_Page();
+		$this->batch_page      = new Admin_Batch_Page();
+		$this->moderation_page = new Admin_Moderation_Page();
 	}
 
 	public static function instance(): self {
@@ -38,6 +42,7 @@ final class Admin_Menu {
 		$this->villes_page->init_actions();
 		$this->import_page->init_actions();
 		$this->batch_page->init_actions();
+		$this->moderation_page->init_actions();
 	}
 
 	public function register_menus(): void {
@@ -85,6 +90,21 @@ final class Admin_Menu {
 			'manage_options',
 			'cad-batch',
 			array( $this->batch_page, 'render' )
+		);
+
+		$pending_count = ( new Moderation_Repository() )->count_pending();
+		$mod_label     = __( 'Modération', 'creche-adoree-directory' );
+		if ( $pending_count > 0 ) {
+			$mod_label .= sprintf( ' <span class="update-plugins count-%1$d"><span class="plugin-count">%1$d</span></span>', $pending_count );
+		}
+
+		add_submenu_page(
+			'cad-creches',
+			__( 'Modération des demandes', 'creche-adoree-directory' ),
+			$mod_label,
+			'manage_options',
+			'cad-moderation',
+			array( $this->moderation_page, 'render' )
 		);
 
 		add_submenu_page(

@@ -186,8 +186,8 @@ if ( ! empty( $creche->avantages ) ) {
 
 				<div class="cad-fiche-report-links">
 					<span>Une information a changé ?</span>
-					<a href="<?php echo esc_url( home_url( '/contact-pour-information/' ) ); ?>">Proposer une modification</a>
-					<a href="<?php echo esc_url( home_url( '/contact-pour-information/' ) ); ?>">Signaler une fermeture</a>
+					<a href="<?php echo esc_url( home_url( '/creche/modifier/' . $creche->slug . '/' ) ); ?>">Proposer une modification</a>
+					<a href="<?php echo esc_url( home_url( '/creche/supprimer/' . $creche->slug . '/' ) ); ?>">Signaler une fermeture</a>
 				</div>
 			</div>
 

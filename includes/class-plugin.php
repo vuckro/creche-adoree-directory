@@ -10,6 +10,7 @@ use CrecheAdoree\Directory\Cli\Cli_Commands;
 use CrecheAdoree\Directory\Db\Schema;
 use CrecheAdoree\Directory\Frontend\Template_Loader;
 use CrecheAdoree\Directory\Geo\Geocoder;
+use CrecheAdoree\Directory\Moderation\Moderation_Service;
 use CrecheAdoree\Directory\Rest\Directory_Rest;
 use CrecheAdoree\Directory\Routing\Router;
 use CrecheAdoree\Directory\Seo\Schema_Markup;
@@ -71,6 +72,7 @@ final class Plugin {
 		Settings::instance()->init();
 		Batch_Publisher::instance()->init();
 		Geocoder::instance()->init();
+		Moderation_Service::instance()->init();
 		Directory_Rest::instance()->init();
 		Router::instance()->init();
 		Template_Loader::instance()->init();
