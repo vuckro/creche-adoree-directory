@@ -33,7 +33,7 @@
 
 .cad-admin-kpis .card.is-active {
   border-color: var(--ak-primary, #2271b1);
-  box-shadow: 0 0 0 1px var(--ak-primary, #2271b1);
+  box-shadow: none;
   background: var(--ak-primary-subtle, #f0f6fc);
 }
 
@@ -363,10 +363,18 @@ body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:focu
   word-break: break-word;
 }
 
+.cad-side-list dd code {
+  padding: 2px 6px;
+}
+
 .cad-status-choice {
   display: grid;
   gap: 8px;
   margin: 0 0 14px;
+}
+
+.cad-status-choice strong {
+  color: var(--ak-heading, #1d2327);
 }
 
 .cad-status-choice label {
@@ -400,11 +408,11 @@ body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:focu
   accent-color: var(--ak-success-solid, #0a7a3f);
 }
 
-.cad-status-choice .cad-status-choice__online input:checked {
+.cad-admin .cad-status-choice .cad-status-choice__online input[type="radio"]:checked {
   border-color: var(--ak-success-solid, #0a7a3f);
 }
 
-.cad-status-choice .cad-status-choice__online input:checked::before {
+.cad-admin .cad-status-choice .cad-status-choice__online input[type="radio"]:checked::before {
   background: var(--ak-success-solid, #0a7a3f);
 }
 
@@ -421,11 +429,11 @@ body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:focu
   accent-color: var(--ak-danger-solid, #d63638);
 }
 
-.cad-status-choice .cad-status-choice__offline input:checked {
+.cad-admin .cad-status-choice .cad-status-choice__offline input[type="radio"]:checked {
   border-color: var(--ak-danger-solid, #d63638);
 }
 
-.cad-status-choice .cad-status-choice__offline input:checked::before {
+.cad-admin .cad-status-choice .cad-status-choice__offline input[type="radio"]:checked::before {
   background: var(--ak-danger-solid, #d63638);
 }
 
@@ -444,15 +452,21 @@ body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:focu
 .cad-public-url {
   display: block;
   margin-top: 10px;
+  padding: 6px 9px;
+  border: 1px solid var(--ak-border, #dcdcde);
+  border-radius: var(--ak-radius-s, 4px);
+  background: var(--ak-surface-muted, #f6f7f7);
   font-family: var(--ak-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: var(--ak-text-xs, 12px);
   color: var(--ak-primary-text, #2271b1);
   text-decoration: none;
   word-break: break-all;
+  transition: border-color 0.15s ease;
 }
 
 .cad-public-url:hover,
 .cad-public-url:focus {
+  border-color: var(--ak-border-strong, #2271b1);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
