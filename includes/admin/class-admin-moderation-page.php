@@ -241,6 +241,7 @@ final class Admin_Moderation_Page {
 				</div>
 				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-moderation' ) ); ?>">&larr; Retour à la file de modération</a>
 			</div>
+			<hr class="wp-header-end" />
 
 			<div class="card cad-mod-meta-card">
 				<p>

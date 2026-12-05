@@ -460,7 +460,7 @@ body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:focu
   font-size: var(--ak-text-xs, 12px);
   color: var(--ak-primary-text, #2271b1);
   text-decoration: none;
-  word-break: break-all;
+  overflow-wrap: anywhere;
   transition: border-color 0.15s ease;
 }
 

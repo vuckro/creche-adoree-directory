@@ -362,6 +362,7 @@ final class Admin_Creches_Page {
 				</div>
 				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-creches' ) ); ?>">&larr; Toutes les crèches</a>
 			</div>
+			<hr class="wp-header-end" />
 
 			<?php $this->render_notice(); ?>
 
