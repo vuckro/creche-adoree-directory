@@ -181,11 +181,11 @@ final class Admin_Villes_Page {
 										<span class="cad-row-sub"><?php echo esc_html( 'CP ' . $v->code_postal_principal ); ?></span>
 									</div>
 									<div class="row-actions">
-										<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>">Modifier le texte SEO</a></span>
+										<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>">Modifier le texte SEO</a> | </span>
 										<?php if ( $public_url !== '' ) : ?>
-											| <span class="view"><a href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir la page ↗</a></span>
+											<span class="view"><a href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir la page ↗</a> | </span>
 										<?php endif; ?>
-										| <span><a href="<?php echo esc_url( $this->creches_url( $v ) ); ?>">Voir les crèches</a></span>
+										<span><a href="<?php echo esc_url( $this->creches_url( $v ) ); ?>">Voir les crèches</a></span>
 									</div>
 									<button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Afficher plus de détails', 'creche-adoree-directory' ); ?></span></button>
 								</td>
@@ -198,7 +198,7 @@ final class Admin_Villes_Page {
 									<?php elseif ( ! empty( $v->is_plm_parent ) ) : ?>
 										<span class="description">Non requis</span>
 									<?php else : ?>
-										<span class="cad-status cad-status--offline">À rédiger</span>
+										<span class="cad-status cad-status--warning">À rédiger</span>
 									<?php endif; ?>
 								</td>
 							</tr>

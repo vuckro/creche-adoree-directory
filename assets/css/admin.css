@@ -1,4 +1,4 @@
-/* Crèche Adorée — Annuaire : back-office (listes et écrans d'édition). */
+/* Crèche Adorée — Annuaire : back-office (double rendu WordPress natif + AdminKit). */
 
 .cad-admin .wp-heading-inline + .cad-status {
   margin-left: 8px;
@@ -20,20 +20,21 @@
   padding: 12px 14px;
   display: block;
   box-sizing: border-box;
-  color: inherit;
+  color: var(--ak-text, #1d2327);
   text-decoration: none;
-  border-radius: 8px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border-radius: var(--ak-card-radius, 8px);
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cad-admin-kpis a.card:hover,
-.cad-admin-kpis a.card:focus {
-  border-color: #2271b1;
+.cad-admin-kpis a.card:focus-visible {
+  border-color: var(--ak-border-strong, #2271b1);
 }
 
 .cad-admin-kpis .card.is-active {
-  border-color: #2271b1;
-  box-shadow: 0 0 0 1px #2271b1;
+  border-color: var(--ak-primary, #2271b1);
+  box-shadow: 0 0 0 1px var(--ak-primary, #2271b1);
+  background: var(--ak-primary-subtle, #f0f6fc);
 }
 
 .cad-admin-kpis strong {
@@ -41,11 +42,18 @@
   font-size: 1.35em;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
+  color: var(--ak-heading, #1d2327);
 }
 
-.cad-kpi--online strong { color: #0a7a3f; }
-.cad-kpi--offline strong { color: #50575e; }
-.cad-kpi--incomplete strong { color: #996800; }
+.cad-kpi--online strong { color: var(--ak-success, #0a7a3f); }
+.cad-kpi--offline strong { color: var(--ak-text-muted, #50575e); }
+.cad-kpi--incomplete strong { color: var(--ak-warning, #996800); }
+
+.cad-admin-kpis .description {
+  display: block;
+  margin-top: 2px;
+  color: var(--ak-text-subtle, #50575e);
+}
 
 /* Barre de filtres */
 .cad-admin-filters {
@@ -56,19 +64,26 @@
   margin: 0 0 12px;
 }
 
-.cad-admin-filters .cad-admin-count {
-  margin-left: auto;
-  color: #50575e;
+.cad-admin-filters #cad-search {
+  min-width: 260px;
+  max-width: 100%;
 }
 
-/* Pastilles de statut */
+.cad-admin-filters .cad-admin-count {
+  margin-left: auto;
+  color: var(--ak-text-muted, #50575e);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pastilles de statut et étiquettes */
 .cad-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ak-radius-full, 999px);
+  font-size: var(--ak-text-xs, 12px);
   font-weight: 600;
   line-height: 20px;
   white-space: nowrap;
@@ -80,23 +95,56 @@
   height: 7px;
   border-radius: 50%;
   background: currentColor;
+  flex-shrink: 0;
 }
 
-.cad-status--online { background: #e7f5ec; color: #0a6b38; }
-.cad-status--offline { background: #f0f0f1; color: #50575e; }
+.cad-status--online {
+  background: var(--ak-success-subtle, #e7f5ec);
+  border-color: var(--ak-success-border, #b7e1c8);
+  color: var(--ak-success, #0a6b38);
+}
+
+.cad-status--offline {
+  background: var(--ak-surface-muted, #f0f0f1);
+  border-color: var(--ak-border, #dcdcde);
+  color: var(--ak-text-muted, #50575e);
+}
+
+.cad-status--warning {
+  background: var(--ak-warning-subtle, #fcf0d6);
+  border-color: var(--ak-warning-border, #ebd19a);
+  color: var(--ak-warning, #7a5200);
+}
+
+.cad-status--danger {
+  background: var(--ak-error-subtle, #fcf0f1);
+  border-color: var(--ak-error-border, #f0c2c4);
+  color: var(--ak-error, #b32d2e);
+}
 
 .cad-tag {
   display: inline-block;
   padding: 0 7px;
+  border: 1px solid transparent;
   border-radius: 4px;
   font-size: 11px;
   font-weight: 600;
   line-height: 18px;
 }
 
-.cad-tag--warning { background: #fcf0d6; color: #7a5200; }
-.cad-tag--muted { background: #f0f0f1; color: #50575e; }
+.cad-tag--warning {
+  background: var(--ak-warning-subtle, #fcf0d6);
+  border-color: var(--ak-warning-border, #ebd19a);
+  color: var(--ak-warning, #7a5200);
+}
 
+.cad-tag--muted {
+  background: var(--ak-surface-muted, #f0f0f1);
+  border-color: var(--ak-border, #dcdcde);
+  color: var(--ak-text-muted, #50575e);
+}
+
+/* Colonne primaire des tableaux */
 .cad-row-title-line {
   display: flex;
   flex-wrap: wrap;
@@ -104,12 +152,23 @@
   gap: 6px;
 }
 
+.cad-row-title-line a.row-title {
+  text-decoration: none;
+}
+
+.cad-row-title-line a.row-title:hover,
+.cad-row-title-line a.row-title:focus {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
 .cad-row-sub {
   display: block;
   margin-top: 2px;
-  font-size: 12.5px;
-  line-height: 1.35;
-  color: #646970;
+  font-size: var(--ak-text-xs, 12px);
+  line-height: 1.4;
+  color: var(--ak-text-subtle, #646970);
 }
 
 /* Neutralise le translate isolé d'AdminKit sur > strong et anime le bloc titre+sous-titre d'un seul tenant. */
@@ -123,12 +182,12 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
   position: static;
   left: auto;
   padding-top: 4px;
-  color: #a7aaad;
+  color: var(--ak-text-muted, #a7aaad);
 }
 
 @media (hover: hover) and (min-width: 783px) {
   .cad-admin .wp-list-table .cad-row-head {
-    translate: 0 6px;
+    translate: 0 9px;
     transition: translate 180ms cubic-bezier(0.2, 0, 0, 1);
   }
   .cad-admin .wp-list-table tr:is(:hover, :focus-within) .cad-row-head {
@@ -145,14 +204,33 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
   }
 }
 
-.cad-admin .row-actions .cad-action--unpublish a { color: #b32d2e; }
-.cad-admin .row-actions .cad-action--publish a { color: #0a6b38; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .cad-admin .wp-list-table .cad-row-head,
+  .cad-admin .wp-list-table .row-actions {
+    transition: none;
+  }
+}
 
-.cad-admin .column-code { width: 80px; }
-.cad-admin .column-statut { width: 110px; }
-.cad-admin .column-gps { width: 90px; }
+.cad-admin .row-actions .cad-action--unpublish a,
+body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--unpublish a,
+body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--unpublish a:hover,
+body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--unpublish a:focus {
+  color: var(--ak-error, #b32d2e);
+}
+
+.cad-admin .row-actions .cad-action--publish a,
+body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a,
+body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:hover,
+body.adminkit .cad-admin .wp-list-table .row-actions .cad-action--publish a:focus {
+  color: var(--ak-success, #0a6b38);
+  font-weight: 600;
+}
+
+.cad-admin .column-code { width: 84px; }
+.cad-admin .column-statut { width: 116px; }
+.cad-admin .column-gps { width: 96px; }
 .cad-admin .column-count { width: 150px; }
-.cad-admin .column-seo { width: 110px; }
+.cad-admin .column-seo { width: 116px; }
 
 /* Écrans d'édition (gabarit natif #poststuff) */
 .cad-edit-header {
@@ -212,7 +290,24 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
 .cad-admin-field > label,
 .cad-admin-field__label {
   font-weight: 600;
-  color: #1d2327;
+  font-size: var(--ak-text-s, 13px);
+  color: var(--ak-heading, #1d2327);
+}
+
+.cad-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  color: var(--ak-text, #1d2327);
+  cursor: pointer;
+}
+
+.cad-readonly-value {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ak-control-height, 30px);
+  color: var(--ak-text, #1d2327);
 }
 
 .cad-admin-field input[type="text"],
@@ -226,6 +321,8 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
 
 .cad-admin-field .description {
   margin: 0;
+  font-size: var(--ak-text-xs, 12px);
+  color: var(--ak-text-subtle, #646970);
 }
 
 .cad-counter {
@@ -233,11 +330,11 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
 }
 
 .cad-counter.is-over {
-  color: #b32d2e;
+  color: var(--ak-error, #b32d2e);
   font-weight: 600;
 }
 
-/* Colonne latérale : publication et complétude */
+/* Colonne latérale : publication, état de la fiche et suppression */
 .cad-side-list {
   margin: 0;
 }
@@ -247,7 +344,7 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #f0f0f1;
+  border-bottom: 1px solid var(--ak-border, #f0f0f1);
 }
 
 .cad-side-list > div:last-child {
@@ -255,12 +352,13 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
 }
 
 .cad-side-list dt {
-  color: #50575e;
+  color: var(--ak-text-subtle, #50575e);
 }
 
 .cad-side-list dd {
   margin: 0;
   font-weight: 600;
+  color: var(--ak-heading, #1d2327);
   text-align: right;
   word-break: break-word;
 }
@@ -274,48 +372,89 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
 .cad-status-choice label {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   padding: 10px 12px;
-  border: 1px solid #dcdcde;
-  border-radius: 6px;
+  border: 1px solid var(--ak-border, #dcdcde);
+  border-radius: var(--ak-radius-s, 6px);
+  background: var(--ak-surface-muted, transparent);
+  color: var(--ak-text, #1d2327);
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
+.cad-status-choice label:hover {
+  border-color: var(--ak-border-strong, #8c8f94);
+  background: var(--ak-hover-bg, #f6f7f7);
+}
+
 .cad-status-choice .cad-status-choice__online:has(input:checked) {
-  border-color: #0a7a3f;
-  background: #e7f5ec;
+  border-color: var(--ak-success-border, #0a7a3f);
+  background: var(--ak-success-subtle, #e7f5ec);
 }
 
 .cad-status-choice .cad-status-choice__online:has(input:checked) strong {
-  color: #0a6b38;
+  color: var(--ak-success, #0a6b38);
 }
 
 .cad-status-choice .cad-status-choice__online input {
-  accent-color: #0a7a3f;
+  accent-color: var(--ak-success-solid, #0a7a3f);
+}
+
+.cad-status-choice .cad-status-choice__online input:checked {
+  border-color: var(--ak-success-solid, #0a7a3f);
+}
+
+.cad-status-choice .cad-status-choice__online input:checked::before {
+  background: var(--ak-success-solid, #0a7a3f);
 }
 
 .cad-status-choice .cad-status-choice__offline:has(input:checked) {
-  border-color: #d63638;
-  background: #fcf0f1;
+  border-color: var(--ak-error-border, #d63638);
+  background: var(--ak-error-subtle, #fcf0f1);
 }
 
 .cad-status-choice .cad-status-choice__offline:has(input:checked) strong {
-  color: #b32d2e;
+  color: var(--ak-error, #b32d2e);
 }
 
 .cad-status-choice .cad-status-choice__offline input {
-  accent-color: #d63638;
+  accent-color: var(--ak-danger-solid, #d63638);
+}
+
+.cad-status-choice .cad-status-choice__offline input:checked {
+  border-color: var(--ak-danger-solid, #d63638);
+}
+
+.cad-status-choice .cad-status-choice__offline input:checked::before {
+  background: var(--ak-danger-solid, #d63638);
 }
 
 .cad-status-choice input {
   margin-top: 2px;
+  flex-shrink: 0;
 }
 
 .cad-status-choice small {
   display: block;
-  color: #646970;
+  margin-top: 2px;
+  color: var(--ak-text-subtle, #646970);
   font-weight: 400;
+}
+
+.cad-public-url {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--ak-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--ak-text-xs, 12px);
+  color: var(--ak-primary-text, #2271b1);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.cad-public-url:hover,
+.cad-public-url:focus {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }
 
 .cad-publish-actions {
@@ -324,13 +463,45 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
   gap: 8px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid #f0f0f1;
+  border-top: 1px solid var(--ak-border, #f0f0f1);
 }
 
 .cad-publish-actions .button {
-  width: 100%;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+/* État de la fiche (checklist latérale) */
+.cad-checklist-box .postbox-header h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cad-checklist-score {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: var(--ak-radius-full, 999px);
+  background: var(--ak-surface-muted, #f0f0f1);
+  border: 1px solid var(--ak-border, #dcdcde);
+  color: var(--ak-text-muted, #50575e);
+  font-size: var(--ak-text-xs, 12px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+}
+
+.cad-checklist-score.is-complete {
+  background: var(--ak-success-subtle, #e7f5ec);
+  border-color: var(--ak-success-border, #b7e1c8);
+  color: var(--ak-success, #0a6b38);
 }
 
 .cad-checklist {
@@ -341,32 +512,160 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
+  color: var(--ak-text, #1d2327);
+}
+
+.cad-checklist li:last-child {
+  margin-bottom: 0;
 }
 
 .cad-checklist .dashicons {
   font-size: 18px;
   width: 18px;
   height: 18px;
+  flex-shrink: 0;
 }
 
-.cad-checklist .is-ok .dashicons { color: #0a6b38; }
-.cad-checklist .is-missing .dashicons { color: #b32d2e; }
+.cad-checklist .is-ok .dashicons { color: var(--ak-success-solid, #0a7a3f); }
+.cad-checklist .is-missing { color: var(--ak-heading, #1d2327); font-weight: 500; }
+.cad-checklist .is-missing .dashicons { color: var(--ak-error, #b32d2e); }
 
-.cad-danger .postbox-header h2 {
-  color: #b32d2e;
+/* Zone de suppression */
+.cad-admin .cad-danger .postbox-header h2 {
+  color: var(--ak-error, #b32d2e);
+}
+
+.cad-danger label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 500;
+  color: var(--ak-text, #1d2327);
 }
 
 .cad-danger select {
   width: 100%;
   max-width: none;
-  margin: 6px 0 10px;
+  margin: 0 0 12px;
 }
 
-.cad-public-url {
-  display: block;
-  margin-top: 4px;
-  word-break: break-all;
+.cad-danger .button.button-link-delete {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: var(--ak-error-subtle, #fcf0f1);
+  border: 1px solid var(--ak-error-border, #d63638);
+  color: var(--ak-error, #b32d2e);
+  text-decoration: none;
+}
+
+.cad-danger .button.button-link-delete:hover,
+.cad-danger .button.button-link-delete:focus {
+  background: color-mix(in srgb, var(--ak-danger-solid, #d63638) 18%, var(--ak-surface, #ffffff));
+  border-color: var(--ak-error, #b32d2e);
+  color: var(--ak-error, #b32d2e);
+  text-decoration: none;
+}
+
+/* Panneaux Import/Export, Lots et Modération */
+.cad-panel {
+  margin-top: 18px;
+  max-width: 860px;
+}
+
+.cad-panel--narrow {
+  max-width: 780px;
+}
+
+.cad-panel--wide {
+  max-width: 960px;
+}
+
+.cad-panel .card {
+  max-width: 100%;
+  padding: 18px 22px;
+  margin: 0 0 18px;
+  box-sizing: border-box;
+}
+
+.cad-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cad-section-title {
+  margin-top: 26px;
+}
+
+.cad-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--ak-text, #1d2327);
+}
+
+.cad-mod-meta-card {
+  max-width: 960px;
+  padding: 16px 22px;
+  margin: 14px 0 18px;
+  box-sizing: border-box;
+}
+
+.cad-diff-table {
+  max-width: 960px;
+}
+
+.cad-admin .wp-list-table tbody tr.cad-diff-row--changed > td {
+  background: var(--ak-warning-subtle, #fff9db);
+}
+
+.cad-diff-badge {
+  display: inline-block;
+  margin-left: 6px;
+  color: var(--ak-warning, #b64217);
+  font-weight: 700;
+}
+
+.cad-admin .wp-list-table tbody tr.cad-diff-row--changed > td.cad-diff-before {
+  color: var(--ak-error, #9c2525);
+  background: var(--ak-error-subtle, #fdeeee);
+}
+
+.cad-admin .wp-list-table tbody tr.cad-diff-row--changed > td.cad-diff-after {
+  color: var(--ak-success, #185c3f);
+  background: var(--ak-success-subtle, #ebf6f1);
+  font-weight: 600;
+}
+
+.cad-mod-decisions {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  max-width: 960px;
+}
+
+.cad-mod-decision-card {
+  flex: 1;
+  min-width: 300px;
+  margin: 0;
+  padding: 18px 20px;
+  box-sizing: border-box;
+}
+
+.cad-mod-approve-title {
+  margin-top: 0;
+  color: var(--ak-success, #185c3f);
+}
+
+.cad-mod-reject-title {
+  margin-top: 0;
+  color: var(--ak-error, #9c2525);
 }
 
 @media (max-width: 850px) {
@@ -379,6 +678,10 @@ body.adminkit .cad-admin .wp-list-table .column-primary strong {
 @media (max-width: 782px) {
   .cad-admin-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cad-admin-filters #cad-search {
+    min-width: 0;
+    width: 100%;
   }
   .cad-admin-filters .cad-admin-count {
     margin-left: 0;

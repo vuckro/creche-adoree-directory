@@ -150,7 +150,7 @@ final class Admin_Creches_Page {
 				</a>
 				<a class="card cad-kpi--incomplete<?php echo $is_incomplete ? ' is-active' : ''; ?>" href="<?php echo esc_url( $quick_url( array( 'incomplete' => '1' ) ) ); ?>"<?php echo $is_incomplete ? ' aria-current="true"' : ''; ?>>
 					<strong><?php echo esc_html( number_format_i18n( $stats['incomplete'] ) ); ?></strong>
-					<span class="description">Incomplètes (sans description ou GPS)</span>
+					<span class="description">À compléter (description ou GPS)</span>
 				</a>
 				<a class="card" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-villes&active_only=1' ) ); ?>">
 					<strong><?php echo esc_html( number_format_i18n( $stats['villes_actives'] ) ); ?></strong>
@@ -223,7 +223,7 @@ final class Admin_Creches_Page {
 										<div class="cad-row-title-line">
 											<strong><a class="row-title" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $item->nom ); ?></a></strong>
 											<?php if ( ! empty( $item->is_incomplete ) ) : ?>
-												<span class="cad-tag cad-tag--warning">Incomplète</span>
+												<span class="cad-tag cad-tag--warning">À compléter</span>
 											<?php endif; ?>
 										</div>
 										<?php if ( ! empty( $item->gestionnaire ) ) : ?>
@@ -231,11 +231,11 @@ final class Admin_Creches_Page {
 										<?php endif; ?>
 									</div>
 									<div class="row-actions">
-										<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>">Modifier</a></span>
+										<span class="edit"><a href="<?php echo esc_url( $edit_url ); ?>">Modifier</a> | </span>
 										<?php if ( $public_url !== '' ) : ?>
-											| <span class="view"><a href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir la fiche ↗</a></span>
+											<span class="view"><a href="<?php echo esc_url( $public_url ); ?>" target="_blank" rel="noopener">Voir la fiche ↗</a> | </span>
 										<?php endif; ?>
-										| <span class="<?php echo $is_online ? 'cad-action--unpublish' : 'cad-action--publish'; ?>">
+										<span class="<?php echo $is_online ? 'cad-action--unpublish' : 'cad-action--publish'; ?>">
 											<a href="<?php echo esc_url( $toggle_url ); ?>"<?php echo $is_online ? ' data-cad-confirm="' . esc_attr__( 'Passer cette fiche hors ligne ? Son URL répondra en 404.', 'creche-adoree-directory' ) . '"' : ''; ?>>
 												<?php echo $is_online ? esc_html__( 'Passer hors ligne', 'creche-adoree-directory' ) : esc_html__( 'Publier', 'creche-adoree-directory' ); ?>
 											</a>
@@ -400,7 +400,7 @@ final class Admin_Creches_Page {
 										?>
 										<div class="cad-admin-field">
 											<span class="cad-admin-field__label">Département</span>
-											<span><?php echo esc_html( (string) $creche->departement_code ); ?></span>
+											<span class="cad-readonly-value"><?php echo esc_html( (string) $creche->departement_code ); ?></span>
 										</div>
 										<?php
 										$this->text_field( 'latitude', 'Latitude', $creche->latitude !== null ? (string) $creche->latitude : '', array( 'inputmode' => 'decimal' ) );
@@ -408,14 +408,16 @@ final class Admin_Creches_Page {
 										?>
 										<div class="cad-admin-field">
 											<span class="cad-admin-field__label">Carte</span>
-											<?php if ( $has_gps ) : ?>
-												<a href="<?php echo esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=18/%1$s/%2$s', $creche->latitude, $creche->longitude ) ); ?>" target="_blank" rel="noopener">Vérifier la position ↗</a>
-											<?php else : ?>
-												<span class="description">Géocodage automatique à l'enregistrement.</span>
-											<?php endif; ?>
+											<span class="cad-readonly-value">
+												<?php if ( $has_gps ) : ?>
+													<a href="<?php echo esc_url( sprintf( 'https://www.openstreetmap.org/?mlat=%1$s&mlon=%2$s#map=18/%1$s/%2$s', $creche->latitude, $creche->longitude ) ); ?>" target="_blank" rel="noopener">Vérifier la position ↗</a>
+												<?php else : ?>
+													<span class="description">Géocodage automatique à l'enregistrement.</span>
+												<?php endif; ?>
+											</span>
 										</div>
 										<div class="cad-admin-field cad-admin-field--full">
-											<label>
+											<label class="cad-toggle-row">
 												<input type="checkbox" name="coordonnees_verrouillees" value="1" <?php checked( ! empty( $creche->coordonnees_verrouillees ) ); ?> />
 												Verrouiller les coordonnées (le géocodage automatique ne les écrasera plus)
 											</label>
@@ -510,8 +512,17 @@ final class Admin_Creches_Page {
 								</div>
 							</div>
 
-							<div class="postbox">
-								<div class="postbox-header"><h2>Complétude</h2></div>
+							<?php
+							$ok_count     = count( array_filter( $checks ) );
+							$total_checks = count( $checks );
+							?>
+							<div class="postbox cad-checklist-box">
+								<div class="postbox-header">
+									<h2>
+										<span>État de la fiche</span>
+										<span class="cad-checklist-score<?php echo $ok_count === $total_checks ? ' is-complete' : ''; ?>"><?php echo esc_html( $ok_count . ' / ' . $total_checks ); ?></span>
+									</h2>
+								</div>
 								<div class="inside">
 									<ul class="cad-checklist">
 										<?php foreach ( $checks as $label => $ok ) : ?>

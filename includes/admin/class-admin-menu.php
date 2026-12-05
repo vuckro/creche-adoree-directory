@@ -142,7 +142,7 @@ final class Admin_Menu {
 			wp_die( esc_html__( 'Accès non autorisé.', 'creche-adoree-directory' ) );
 		}
 		?>
-		<div class="wrap">
+		<div class="wrap cad-admin">
 			<h1><?php esc_html_e( 'Réglages — Crèche Adorée Annuaire', 'creche-adoree-directory' ); ?></h1>
 			<form method="post" action="options.php">
 				<?php

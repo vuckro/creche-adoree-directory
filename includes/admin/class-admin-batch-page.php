@@ -26,7 +26,7 @@ final class Admin_Batch_Page {
 		$depts     = Departments_Data::get_all();
 		$scheduled = Batch_Publisher::instance()->get_scheduled_batches();
 		?>
-		<div class="wrap">
+		<div class="wrap cad-admin">
 			<h1><?php esc_html_e( 'Publication progressive par lots', 'creche-adoree-directory' ); ?></h1>
 			<p class="description">Sélectionnez un lot de crèches par critères et publiez-les immédiatement ou à une date planifiée.</p>
 
@@ -34,7 +34,8 @@ final class Admin_Batch_Page {
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( (string) wp_unslash( $_GET['msg'] ) ); ?></p></div>
 			<?php endif; ?>
 
-			<div class="card" style="max-width:780px;padding:18px 22px;margin-top:16px;">
+			<div class="cad-panel cad-panel--narrow">
+				<div class="card">
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="cad_run_batch" />
 					<?php wp_nonce_field( 'cad_run_batch' ); ?>
@@ -77,7 +78,7 @@ final class Admin_Batch_Page {
 							<th>État contractuel (filtre texte)</th>
 							<td>
 								<input type="text" name="etat_contractuel" placeholder="ex : convention signée" class="regular-text" />
-								<label style="display:block;margin-top:6px;"><input type="checkbox" name="only_partenaire" value="1" /> Partenaires uniquement</label>
+								<label class="cad-checkbox-row"><input type="checkbox" name="only_partenaire" value="1" /> Partenaires uniquement</label>
 							</td>
 						</tr>
 						<tr>
@@ -105,11 +106,13 @@ final class Admin_Batch_Page {
 
 					<?php submit_button( 'Lancer / Planifier le lot' ); ?>
 				</form>
+				</div>
 			</div>
 
 			<?php if ( ! empty( $scheduled ) ) : ?>
-				<h2 style="margin-top:26px;">Lots planifiés à venir</h2>
-				<table class="wp-list-table widefat fixed striped" style="max-width:780px;">
+				<div class="cad-panel cad-panel--narrow">
+					<h2 class="cad-section-title">Lots planifiés à venir</h2>
+					<table class="wp-list-table widefat fixed striped">
 					<thead>
 						<tr>
 							<th style="width:90px;">Action ID</th>
@@ -127,6 +130,7 @@ final class Admin_Batch_Page {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 			<?php endif; ?>
 		</div>
 		<?php

@@ -71,19 +71,24 @@ final class Admin_Moderation_Page {
 			'approved' => 'Acceptée',
 			'rejected' => 'Refusée',
 		);
+		$status_classes = array(
+			'pending'  => 'cad-status--warning',
+			'approved' => 'cad-status--online',
+			'rejected' => 'cad-status--danger',
+		);
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'Modération des demandes visiteurs', 'creche-adoree-directory' ); ?>
-				<?php if ( $pending_cnt > 0 ) : ?>
-					<span class="badge" style="background:#b64217;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;vertical-align:middle;"><?php echo esc_html( (string) $pending_cnt ); ?> en attente</span>
-				<?php endif; ?>
-			</h1>
+		<div class="wrap cad-admin">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Modération des demandes visiteurs', 'creche-adoree-directory' ); ?></h1>
+			<?php if ( $pending_cnt > 0 ) : ?>
+				<span class="cad-status cad-status--warning"><?php echo esc_html( (string) $pending_cnt ); ?> en attente</span>
+			<?php endif; ?>
+			<hr class="wp-header-end" />
 
 			<?php if ( ! empty( $_GET['msg'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php echo esc_html( (string) wp_unslash( $_GET['msg'] ) ); ?></p></div>
 			<?php endif; ?>
 
-			<form method="get" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;">
+			<form method="get" class="cad-admin-filters">
 				<input type="hidden" name="page" value="cad-moderation" />
 				<select name="status">
 					<option value="pending" <?php selected( $status, 'pending' ); ?>>En attente uniquement</option>
@@ -143,7 +148,11 @@ final class Admin_Moderation_Page {
 									<?php endif; ?>
 								</td>
 								<td><?php echo esc_html( wp_date( 'd/m/Y H:i', strtotime( (string) $item->created_at ) ?: time() ) ); ?></td>
-								<td><?php echo esc_html( $status_labels[ $item->status ] ?? $item->status ); ?></td>
+								<td>
+									<span class="cad-status <?php echo esc_attr( $status_classes[ $item->status ] ?? 'cad-status--offline' ); ?>">
+										<?php echo esc_html( $status_labels[ $item->status ] ?? $item->status ); ?>
+									</span>
+								</td>
 								<td>
 									<?php if ( $reviewer ) : ?>
 										<?php echo esc_html( $reviewer->display_name ); ?><br>
@@ -208,12 +217,32 @@ final class Admin_Moderation_Page {
 			'avantages'        => 'Les + de la crèche',
 			'description'      => 'Description',
 		);
+		$type_labels = array(
+			'add'    => 'Ajout',
+			'edit'   => 'Modification',
+			'delete' => 'Suppression',
+		);
+		$status_labels = array(
+			'pending'  => 'En attente',
+			'approved' => 'Acceptée',
+			'rejected' => 'Refusée',
+		);
+		$status_classes = array(
+			'pending'  => 'cad-status--warning',
+			'approved' => 'cad-status--online',
+			'rejected' => 'cad-status--danger',
+		);
 		?>
-		<div class="wrap">
-			<h1><?php echo esc_html( sprintf( 'Examen demande #%d (%s)', $req->id, strtoupper( (string) $req->request_type ) ) ); ?></h1>
-			<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-moderation' ) ); ?>">&larr; Retour à la file de modération</a></p>
+		<div class="wrap cad-admin">
+			<div class="cad-edit-header">
+				<div class="cad-edit-header__left">
+					<h1><?php echo esc_html( sprintf( 'Demande #%d — %s', $req->id, $type_labels[ $req->request_type ] ?? $req->request_type ) ); ?></h1>
+					<span class="cad-status <?php echo esc_attr( $status_classes[ $req->status ] ?? 'cad-status--offline' ); ?>"><?php echo esc_html( $status_labels[ $req->status ] ?? (string) $req->status ); ?></span>
+				</div>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=cad-moderation' ) ); ?>">&larr; Retour à la file de modération</a>
+			</div>
 
-			<div class="card" style="max-width:960px;padding:16px 22px;margin-bottom:18px;">
+			<div class="card cad-mod-meta-card">
 				<p>
 					<strong>Déclarant :</strong> <?php echo esc_html( $req->reporter_name ?: '[Anonymisé RGPD]' ); ?>
 					<?php if ( ! empty( $req->reporter_email ) ) : ?>
@@ -224,7 +253,6 @@ final class Admin_Moderation_Page {
 					<?php endif; ?>
 					<br>
 					<strong>Date :</strong> <?php echo esc_html( wp_date( 'd/m/Y H:i', strtotime( (string) $req->created_at ) ?: time() ) ); ?>
-					| <strong>Statut :</strong> <code><?php echo esc_html( (string) $req->status ); ?></code>
 				</p>
 				<?php if ( ! empty( $req->reason ) ) : ?>
 					<p><strong>Motif / Commentaire :</strong><br><?php echo nl2br( esc_html( (string) $req->reason ) ); ?></p>
@@ -233,7 +261,7 @@ final class Admin_Moderation_Page {
 
 			<?php if ( $req->request_type === 'edit' && $existing ) : ?>
 				<h2>Comparatif Avant / Après (Diff)</h2>
-				<table class="wp-list-table widefat fixed striped" style="max-width:960px;">
+				<table class="wp-list-table widefat fixed striped cad-diff-table">
 					<thead>
 						<tr>
 							<th style="width:170px;">Champ</th>
@@ -253,19 +281,18 @@ final class Admin_Moderation_Page {
 							}
 							// Même règle que l'approbation : un champ vidé par le visiteur n'efface rien.
 							$changed = trim( $after ) !== '' && trim( $before ) !== trim( $after );
-							$bg      = $changed ? 'background:#fff9db;' : '';
 							?>
-							<tr style="<?php echo esc_attr( $bg ); ?>">
-								<td><strong><?php echo esc_html( $label ); ?></strong> <?php echo $changed ? '<span style="color:#b64217;font-weight:700;">● Modifié</span>' : ''; ?></td>
-								<td style="<?php echo $changed ? 'color:#9c2525;background:#fdeeee;' : ''; ?>"><?php echo nl2br( esc_html( $before !== '' ? $before : '—' ) ); ?></td>
-								<td style="<?php echo $changed ? 'color:#185c3f;background:#ebf6f1;font-weight:600;' : ''; ?>"><?php echo nl2br( esc_html( $after !== '' ? $after : '—' ) ); ?></td>
+							<tr class="<?php echo $changed ? 'cad-diff-row--changed' : ''; ?>">
+								<td><strong><?php echo esc_html( $label ); ?></strong> <?php echo $changed ? '<span class="cad-diff-badge">● Modifié</span>' : ''; ?></td>
+								<td class="<?php echo $changed ? 'cad-diff-before' : ''; ?>"><?php echo nl2br( esc_html( $before !== '' ? $before : '—' ) ); ?></td>
+								<td class="<?php echo $changed ? 'cad-diff-after' : ''; ?>"><?php echo nl2br( esc_html( $after !== '' ? $after : '—' ) ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>
 				</table>
 			<?php elseif ( $req->request_type === 'add' ) : ?>
 				<h2>Nouvel établissement proposé</h2>
-				<table class="wp-list-table widefat fixed striped" style="max-width:960px;">
+				<table class="wp-list-table widefat fixed striped cad-diff-table">
 					<tbody>
 						<?php foreach ( $fields as $k => $label ) : ?>
 							<tr>
@@ -276,16 +303,16 @@ final class Admin_Moderation_Page {
 					</tbody>
 				</table>
 			<?php else : ?>
-				<div class="notice notice-warning" style="max-width:920px;"><p>Demande de suppression / fermeture pour <strong><?php echo esc_html( $existing ? $existing->nom . ' (' . $existing->code_c . ')' : (string) ( $payload['nom'] ?? '' ) ); ?></strong>.</p></div>
+				<div class="notice notice-warning cad-panel cad-panel--wide"><p>Demande de suppression / fermeture pour <strong><?php echo esc_html( $existing ? $existing->nom . ' (' . $existing->code_c . ')' : (string) ( $payload['nom'] ?? '' ) ); ?></strong>.</p></div>
 			<?php endif; ?>
 
 			<?php if ( $req->status === 'pending' ) : ?>
-				<div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:22px;max-width:960px;">
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="card" style="flex:1;min-width:300px;margin:0;padding:18px;">
+				<div class="cad-mod-decisions">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="card cad-mod-decision-card">
 						<input type="hidden" name="action" value="cad_mod_approve" />
 						<input type="hidden" name="id" value="<?php echo esc_attr( (string) $req->id ); ?>" />
 						<?php wp_nonce_field( 'cad_mod_approve_' . $req->id ); ?>
-						<h3 style="margin-top:0;color:#185c3f;">Accepter et appliquer</h3>
+						<h3 class="cad-mod-approve-title">Accepter et appliquer</h3>
 
 						<?php if ( $req->request_type === 'add' ) : ?>
 							<p>
@@ -315,13 +342,13 @@ final class Admin_Moderation_Page {
 						<?php submit_button( 'Accepter et publier la décision', 'primary', 'submit', false ); ?>
 					</form>
 
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="card" style="flex:1;min-width:300px;margin:0;padding:18px;">
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="card cad-mod-decision-card">
 						<input type="hidden" name="action" value="cad_mod_reject" />
 						<input type="hidden" name="id" value="<?php echo esc_attr( (string) $req->id ); ?>" />
 						<?php wp_nonce_field( 'cad_mod_reject_' . $req->id ); ?>
-						<h3 style="margin-top:0;color:#9c2525;">Refuser la demande</h3>
+						<h3 class="cad-mod-reject-title">Refuser la demande</h3>
 						<p><label>Motif / Note interne (optionnel) :<br><textarea name="review_note" rows="4" class="large-text"></textarea></label></p>
-						<?php submit_button( 'Refuser', 'secondary', 'submit', false ); ?>
+						<button type="submit" class="button button-link-delete">Refuser</button>
 					</form>
 				</div>
 			<?php endif; ?>

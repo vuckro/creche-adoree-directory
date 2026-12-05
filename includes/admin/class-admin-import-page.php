@@ -82,7 +82,7 @@ final class Admin_Import_Page {
 			}
 		}
 		?>
-		<div class="wrap">
+		<div class="wrap cad-admin">
 			<h1><?php esc_html_e( 'Import / Export CSV & XLSX', 'creche-adoree-directory' ); ?></h1>
 
 			<h2 class="nav-tab-wrapper">
@@ -123,9 +123,9 @@ final class Admin_Import_Page {
 				</div>
 			<?php endif; ?>
 
-			<div style="margin-top:18px;max-width:860px;">
+			<div class="cad-panel">
 				<?php if ( $tab === 'create' ) : ?>
-					<div class="card" style="max-width:100%;padding:16px 20px;">
+					<div class="card">
 						<h3>Import Création (nouveaux Code C uniquement)</h3>
 						<p>Accepte <code>.xlsx</code> ou <code>.csv</code>. Tout <code>Code C</code> déjà existant en base est rejeté sans écrasement et consigné dans le rapport d'erreurs.</p>
 						<form method="post" enctype="multipart/form-data">
@@ -137,7 +137,7 @@ final class Admin_Import_Page {
 					</div>
 
 				<?php elseif ( $tab === 'update' ) : ?>
-					<div class="card" style="max-width:100%;padding:16px 20px;">
+					<div class="card">
 						<h3>Import Modification (Code C existants uniquement)</h3>
 						<p>Les cellules vides sont ignorées (zéro effacement accidentel). Prévisualisation obligatoire avant validation.</p>
 						<?php if ( is_array( $preview ) ) : ?>
@@ -160,8 +160,10 @@ final class Admin_Import_Page {
 								<input type="hidden" name="staged_token" value="<?php echo esc_attr( (string) $preview['staged_token'] ); ?>" />
 								<input type="hidden" name="orig_name" value="<?php echo esc_attr( (string) $preview['orig_name'] ); ?>" />
 								<?php wp_nonce_field( 'cad_confirm_update' ); ?>
-								<?php submit_button( 'Confirmer et appliquer les modifications', 'primary', 'submit', false ); ?>
-								<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-import&tab=update' ) ); ?>" class="button" style="margin-left:8px;">Annuler</a>
+								<div class="cad-actions-row">
+									<?php submit_button( 'Confirmer et appliquer les modifications', 'primary', 'submit', false ); ?>
+									<a href="<?php echo esc_url( admin_url( 'admin.php?page=cad-import&tab=update' ) ); ?>" class="button">Annuler</a>
+								</div>
 							</form>
 						<?php else : ?>
 							<form method="post" enctype="multipart/form-data">
@@ -174,7 +176,7 @@ final class Admin_Import_Page {
 					</div>
 
 				<?php elseif ( $tab === 'villes' ) : ?>
-					<div class="card" style="max-width:100%;padding:16px 20px;">
+					<div class="card">
 						<h3>Import des Textes SEO « Pages Villes »</h3>
 						<p>Colonnes attendues : <code>CP</code>, <code>Ville</code> (ou <code>slug_ville</code>) et <code>Description</code> / <code>Présentation ville</code>.</p>
 						<form method="post" enctype="multipart/form-data">
@@ -186,20 +188,18 @@ final class Admin_Import_Page {
 					</div>
 
 				<?php elseif ( $tab === 'export' ) : ?>
-					<div class="card" style="max-width:100%;padding:16px 20px;">
+					<div class="card">
 						<h3>Export CSV complet (UTF-8 BOM, séparateur ;)</h3>
-						<p>
+						<div class="cad-actions-row">
 							<a class="button button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_export_creches' ), 'cad_export_creches' ) ); ?>">Exporter toutes les crèches (CSV)</a>
-							&nbsp;
 							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_export_villes' ), 'cad_export_villes' ) ); ?>">Exporter les villes (CSV)</a>
-						</p>
+						</div>
 						<hr />
 						<h3>Géocodage BAN / Géoplateforme IGN</h3>
-						<p>
+						<div class="cad-actions-row">
 							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_run_geocode' ), 'cad_run_geocode' ) ); ?>">Lancer le géocodage des adresses en attente</a>
-							&nbsp;
 							<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=cad_export_geocode_failures' ), 'cad_export_geocode_failures' ) ); ?>">Télécharger le rapport des échecs de géocodage (CSV)</a>
-						</p>
+						</div>
 					</div>
 				<?php endif; ?>
 			</div>
