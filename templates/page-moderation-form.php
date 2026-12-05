@@ -48,7 +48,7 @@ if ( $creche && $ville && $dept ) {
 }
 $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 ?>
-<section class="cad-hero cad-hero--fiche">
+<section class="cad-hero cad-hero--fiche cad-hero--form">
 	<div class="cad-wrap">
 		<?php include CAD_PLUGIN_DIR . 'templates/partials/breadcrumb.php'; ?>
 		<h1 class="cad-h1"><?php echo esc_html( $titles[ $req_type ] ); ?></h1>
@@ -62,10 +62,46 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 				Signalez la fermeture définitive ou demandez le retrait de la fiche <strong><?php echo esc_html( (string) $creche->nom ); ?></strong> (<?php echo esc_html( $creche->code_postal . ' ' . $creche->ville_nom ); ?>).
 			<?php endif; ?>
 		</p>
+
+		<div class="cad-hero-meta">
+			<dl class="cad-hero-facts">
+				<?php if ( $creche ) : ?>
+					<div class="cad-hero-fact">
+						<dt>Établissement</dt>
+						<dd><?php echo esc_html( (string) $creche->nom ); ?></dd>
+					</div>
+					<div class="cad-hero-fact">
+						<dt>Localisation</dt>
+						<dd><?php echo esc_html( trim( $creche->code_postal . ' ' . $creche->ville_nom ) ); ?></dd>
+					</div>
+					<?php if ( ! empty( $creche->type_libelle ) ) : ?>
+						<div class="cad-hero-fact">
+							<dt>Type</dt>
+							<dd><?php echo esc_html( (string) $creche->type_libelle ); ?></dd>
+						</div>
+					<?php endif; ?>
+				<?php else : ?>
+					<div class="cad-hero-fact">
+						<dt>Publication</dt>
+						<dd>Relecture avant mise en ligne</dd>
+					</div>
+					<div class="cad-hero-fact">
+						<dt>Tarif</dt>
+						<dd>Référencement gratuit</dd>
+					</div>
+				<?php endif; ?>
+			</dl>
+			<div class="cad-hero-actions">
+				<a class="cad-hero-link" href="<?php echo esc_url( $fiche_url ); ?>">
+					&larr; <?php echo $creche ? 'Retour à la fiche' : "Retour à l'annuaire"; ?>
+				</a>
+			</div>
+		</div>
 	</div>
+	<?php include CAD_PLUGIN_DIR . 'templates/partials/hero-wave.php'; ?>
 </section>
 
-<section class="cad-section">
+<section class="cad-section cad-section--form">
 	<div class="cad-wrap cad-wrap--narrow">
 		<?php if ( is_array( $form_result ) && ! empty( $form_result['ok'] ) ) : ?>
 			<div class="cad-alert cad-alert--success" role="status">
@@ -91,6 +127,8 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 				</div>
 
 				<?php if ( $req_type === 'delete' ) : ?>
+					<h2 class="cad-h2 cad-h2--panel">Motif du signalement</h2>
+					<div class="cad-h2-rule"></div>
 					<div class="cad-form-grid">
 						<div class="cad-field cad-field--full">
 							<label for="reason_type">Motif principal *</label>
@@ -150,7 +188,7 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 						</div>
 						<div class="cad-field">
 							<label for="capacite">Capacité (places / berceaux)</label>
-							<input class="cad-input" type="number" id="capacite" name="capacite" min="1" max="500" value="<?php echo esc_attr( $val( 'capacite' ) ); ?>" />
+							<input class="cad-input" type="number" id="capacite" name="capacite" min="1" max="500" placeholder="ex : 20" value="<?php echo esc_attr( $val( 'capacite' ) ); ?>" />
 						</div>
 						<div class="cad-field">
 							<label for="horaires">Horaires d'ouverture</label>
@@ -158,11 +196,11 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 						</div>
 						<div class="cad-field">
 							<label for="surface">Surface (m²)</label>
-							<input class="cad-input" type="text" id="surface" name="surface" value="<?php echo esc_attr( $val( 'surface' ) ); ?>" />
+							<input class="cad-input" type="text" id="surface" name="surface" placeholder="ex : 180" value="<?php echo esc_attr( $val( 'surface' ) ); ?>" />
 						</div>
 						<div class="cad-field">
 							<label for="date_ouverture">Date d'ouverture</label>
-							<input class="cad-input" type="text" id="date_ouverture" name="date_ouverture" value="<?php echo esc_attr( $val( 'date_ouverture' ) ); ?>" />
+							<input class="cad-input" type="text" id="date_ouverture" name="date_ouverture" placeholder="ex : Septembre 2021" value="<?php echo esc_attr( $val( 'date_ouverture' ) ); ?>" />
 						</div>
 						<div class="cad-field cad-field--full">
 							<label for="avantages">Les + de la crèche (un point par ligne)</label>
@@ -208,6 +246,8 @@ $cad_crumbs[] = array( 'label' => $titles[ $req_type ], 'url' => '' );
 				<?php if ( $site_key !== '' ) : ?>
 					<div class="cf-turnstile cad-turnstile" data-sitekey="<?php echo esc_attr( $site_key ); ?>"></div>
 				<?php endif; ?>
+
+				<p class="cad-form-note">Les champs marqués d'un astérisque (*) sont obligatoires.</p>
 
 				<div class="cad-actions-inline">
 					<button type="submit" class="cad-submit-btn">Envoyer ma demande</button>

@@ -338,18 +338,29 @@
   padding: 0 14px;
   border: 1px solid var(--line, #D4E1EE);
   border-radius: 12px;
-  background: #F7FAFD;
+  background-color: #F7FAFD;
   color: var(--ink, #162E47);
   font-family: inherit;
   font-size: 0.95rem;
   box-sizing: border-box;
 }
 
+.cad-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234B647E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+}
+
 .cad-input:focus,
 .cad-select:focus {
   outline: 2px solid var(--primary, #235789);
   outline-offset: 1px;
-  background: #FFFFFF;
+  background-color: #FFFFFF;
 }
 
 .cad-suggest {
@@ -876,8 +887,9 @@ body.admin-bar .cad-fiche-aside__sticky {
 .cad-actions-inline {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
-  margin-top: 18px;
+  margin-top: 24px;
 }
 
 .cad-btn-primary {
@@ -901,6 +913,8 @@ body.admin-bar .cad-fiche-aside__sticky {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
+  min-height: 46px;
   padding: 12px 22px;
   border-radius: 999px;
   background: #FFFFFF;
@@ -1038,6 +1052,20 @@ body.admin-bar .cad-fiche-aside__sticky {
 }
 
 /* Moderation public forms & alerts */
+.cad-section--form {
+  padding-top: clamp(32px, 3.5vw, 48px);
+}
+
+.cad-form.cad-panel {
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.cad-form-note {
+  margin: 18px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted, #4B647E);
+}
+
 .cad-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1079,7 +1107,17 @@ body.admin-bar .cad-fiche-aside__sticky {
 }
 
 .cad-consent input {
-  margin-top: 4px;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--primary, #235789);
+  cursor: pointer;
+}
+
+.cad-consent a {
+  color: var(--primary, #235789);
+  font-weight: 600;
 }
 
 .cad-hp {
